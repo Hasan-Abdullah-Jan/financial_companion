@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { PaletteButton } from "./CommandPalette";
 import { PrivacyToggle } from "./PrivacyToggle";
 
 const LINKS = [
@@ -28,10 +29,11 @@ export function Nav() {
   return (
     <>
       <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-line px-4 py-6 md:flex">
-        <Link href="/" className="mb-8 flex items-center gap-2 px-2">
+        <Link href="/" className="mb-6 flex items-center gap-2 px-2">
           <span className="grid h-8 w-8 place-items-center rounded-lg bg-accent font-bold text-accent-ink">F</span>
           <span className="font-semibold tracking-tight">Financial Companion</span>
         </Link>
+        <PaletteButton />
         <nav className="flex flex-col gap-1" aria-label="Main">
           {LINKS.map((l) => (
             <Link
@@ -58,6 +60,7 @@ export function Nav() {
           <span className="font-semibold tracking-tight">Financial Companion</span>
         </Link>
         <div className="flex items-center gap-1">
+          <PaletteButton compact />
           <PrivacyToggle />
           <Link href="/settings" className="text-sm text-muted hover:text-text">
             Settings

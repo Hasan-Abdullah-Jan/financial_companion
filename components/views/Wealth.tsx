@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { AssetForm } from "../AssetForm";
+import { CsvImport } from "../CsvImport";
 import { NetWorthCard } from "../NetWorthCard";
 import { Badge, Button, Card, DataBadge, Empty, PageHeader, Skeleton } from "../ui";
 import { COMMON_CURRENCIES, money, pct } from "@/lib/format";
@@ -29,6 +30,7 @@ export function Wealth() {
   const { nw, loading, demo, fxError } = usePortfolio();
   useDailySnapshot(nw, loading || demo, s.assets.length > 0);
   const [editing, setEditing] = useState<Asset | "new" | null>(null);
+  const [importing, setImporting] = useState(false);
 
   const save = (a: Asset) => {
     actions.upsertAsset(a);
@@ -63,11 +65,18 @@ export function Wealth() {
           </Card>
         )}
 
+        {importing && <CsvImport baseCurrency={s.baseCurrency} onClose={() => setImporting(false)} />}
+
         <Card
           title="Holdings"
           action={
             <div className="flex items-center gap-2">
               {s.assets.some((a) => a.symbol) && <DataBadge demo={demo} />}
+              {!importing && (
+                <Button variant="ghost" onClick={() => setImporting(true)}>
+                  Import CSV
+                </Button>
+              )}
               {!editing && <Button onClick={() => setEditing("new")}>Add asset</Button>}
             </div>
           }

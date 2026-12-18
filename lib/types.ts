@@ -75,6 +75,7 @@ export interface AppState {
   history: NetWorthSnapshot[];
   goals: Goal[];
   privacy: boolean; // blur amounts on screen
+  onboarded: boolean;
 }
 
 export interface Quote {

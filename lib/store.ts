@@ -21,6 +21,7 @@ export const DEFAULT_STATE: AppState = {
   history: [],
   goals: [],
   privacy: false,
+  onboarded: false,
 };
 
 let state: AppState | null = null;
@@ -70,6 +71,8 @@ export function sanitize(input: unknown): AppState {
     history,
     goals,
     privacy: s.privacy === true,
+    // Existing users who already added data skip the first-run flow.
+    onboarded: s.onboarded === true || assets.length > 0 || goals.length > 0,
   };
 }
 
@@ -142,7 +145,9 @@ export const actions = {
   upsertGoal: (g: Goal) =>
     update((s) => ({ ...s, goals: s.goals.some((x) => x.id === g.id) ? s.goals.map((x) => (x.id === g.id ? g : x)) : [...s.goals, g] })),
   removeGoal: (id: string) => update((s) => ({ ...s, goals: s.goals.filter((g) => g.id !== id) })),
+  completeOnboarding: () => update((s) => ({ ...s, onboarded: true })),
   togglePrivacy: () => update((s) => ({ ...s, privacy: !s.privacy })),
   replaceAll: (next: unknown) => update(() => sanitize(next)),
   reset: () => update(() => DEFAULT_STATE),
+  replay: () => update((s) => ({ ...s, onboarded: false })),
 };

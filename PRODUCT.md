@@ -22,7 +22,7 @@ Ideal first customers: globally-minded individuals with assets in several curren
 4. **Personalised News** — real headlines (last 3 days) for chosen topics and watchlist companies.
 5. **Smart Alerts** — price above/below and daily-move alerts with browser notifications and a 6-hour cooldown.
 
-Plus, built beyond the original five: **Goals & projections** (cautious/balanced/optimistic real-return scenarios, time-to-goal, required monthly saving), a factual **daily brief**, **gain/loss** per holding from cost basis, **privacy mode** that blurs amounts, and an **installable app** (PWA).
+Plus, built beyond the original five: **Goals & projections** (cautious/balanced/optimistic real-return scenarios, time-to-goal, required monthly saving), a factual **daily brief**, **gain/loss** per holding from cost basis, **privacy mode** that blurs amounts, an **installable app** (PWA), a **landing page** with SEO and share images, **first-run onboarding** built for the activation metric, **CSV import**, and a **⌘K command palette**.
 
 Deliberately excluded: bank integrations, trade execution, personalised investment recommendations.
 
@@ -60,7 +60,7 @@ Deliberately excluded: bank integrations, trade execution, personalised investme
 | --- | --- | --- |
 | **0 — Beta (now)** | The MVP in this repo; 20–50 invited users | 40% add 3+ assets; weekly users return |
 | **1 — Monetise** | Supabase auth + encrypted sync, Lemon Squeezy checkout, server-side email alerts (cron), paid AI and market data, commercial hosting | First 10 paying users |
-| **2 — Grow (10–50 paid)** | Weekly AI brief, CSV import, more languages, referral credit | 50 paying, <5% monthly churn |
+| **2 — Grow (10–50 paid)** | Weekly AI brief, more languages, referral credit | 50 paying, <5% monthly churn |
 | **3 — Scale (100+)** | Dividend/income tracking, optional read-only brokerage import, backups, security review | Demand-led |
 
 Upgrade infrastructure only when a metric demands it — not ahead of revenue.

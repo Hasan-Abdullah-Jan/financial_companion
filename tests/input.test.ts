@@ -119,3 +119,11 @@ describe("finnhub ranking", () => {
     expect(ranked[1].title).toBe("Inflation cools in November");
   });
 });
+
+describe("onboarding migration", () => {
+  it("skips the first-run flow for users who already have data", () => {
+    expect(sanitize({}).onboarded).toBe(false);
+    expect(sanitize({ assets: [{ id: "1", name: "c", category: "cash", currency: "USD", value: 1 }] }).onboarded).toBe(true);
+    expect(sanitize({ onboarded: true }).onboarded).toBe(true);
+  });
+});

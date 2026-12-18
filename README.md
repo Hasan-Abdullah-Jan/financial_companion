@@ -8,15 +8,17 @@ Product strategy, pricing and launch plan: **[PRODUCT.md](PRODUCT.md)**.
 
 | | |
 | --- | --- |
+| **Landing page** (`/welcome`) | Public marketing page with FAQ, SEO metadata, sitemap, robots and a generated share image |
+| **Onboarding** | Three-step first run: base currency, interests, rough totals (or CSV / sample data) |
 | **Overview** | Daily brief, net worth, allocation, unrealised gain, observations, watchlist, economy, news for you |
 | **Companion** | Streaming AI chat with financial guardrails; optional portfolio context; "Explain this move" from any asset |
-| **Wealth** | Cash, stocks, crypto, gold, property, retirement, other and debt — manual or live-priced, in any currency |
+| **Wealth** | Cash, stocks, crypto, gold, property, retirement, other and debt — manual or live-priced, in any currency; CSV import with preview |
 | **Markets** | Global search, quotes, 1M–5Y charts, 52-week range, watchlist |
 | **News** | Real headlines for your topics and watchlist companies |
 | **Goals** | Goal tracking with progress, projected dates under 3 return scenarios, required monthly saving; growth explorer |
 | **Alerts** | Above/below price and daily-move alerts with browser notifications |
 | **Settings** | Export, import or erase all data |
-| **Everywhere** | Privacy mode (blur amounts), installable app (PWA), mobile layout |
+| **Everywhere** | ⌘K / Ctrl+K command palette, privacy mode (blur amounts), installable app (PWA), mobile layout |
 
 ## Quick start
 
@@ -60,7 +62,7 @@ Runs type-checking, lint, unit tests (net worth, FX, alerts, input validation, i
 - Security headers are set in `next.config.ts`.
 
 ```
-app/            pages and /api route handlers
+app/            (app) pages with navigation, (marketing) landing page, /api route handlers
 components/     UI (views/ holds one component per page)
 lib/            domain logic (wealth, alerts, guardrails, validation), store, hooks
 lib/providers/  Twelve Data, FRED, Finnhub/GDELT, exchange rates, Gemini
@@ -70,6 +72,7 @@ tests/          Vitest unit tests
 ## Deploying
 
 - **Private beta:** Vercel Hobby works out of the box (import the repo, add env vars). Hobby is non-commercial.
+- Set `NEXT_PUBLIC_SITE_URL` to your domain so share images and the sitemap use it. Point marketing links at `/welcome`.
 - **Before charging customers:** move to a commercial plan, such as Vercel Pro, or Cloudflare Workers via [OpenNext](https://opennext.js.org/cloudflare), and to paid tiers of the AI and market-data providers. See [PRODUCT.md](PRODUCT.md#stack-and-real-costs).
 
 ## Disclaimer
