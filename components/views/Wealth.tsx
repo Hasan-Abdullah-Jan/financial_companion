@@ -4,7 +4,7 @@ import { useState } from "react";
 import { AssetForm } from "../AssetForm";
 import { NetWorthCard } from "../NetWorthCard";
 import { Badge, Button, Card, DataBadge, Empty, PageHeader, Skeleton } from "../ui";
-import { COMMON_CURRENCIES, money } from "@/lib/format";
+import { COMMON_CURRENCIES, money, pct } from "@/lib/format";
 import { useDailySnapshot, usePortfolio } from "@/lib/hooks";
 import { actions, useAppState, useHydrated } from "@/lib/store";
 import { CATEGORY_LABEL, type Asset } from "@/lib/types";
@@ -14,8 +14,8 @@ const SAMPLE = (): Asset[] => {
   const id = () => crypto.randomUUID();
   return [
     { id: id(), name: "Emergency fund", category: "cash", currency: "USD", value: 12000, updatedAt: at },
-    { id: id(), name: "Apple shares", category: "stocks", currency: "USD", symbol: "AAPL", quantity: 25, updatedAt: at },
-    { id: id(), name: "S&P 500 ETF", category: "stocks", currency: "USD", symbol: "SPY", quantity: 10, updatedAt: at },
+    { id: id(), name: "Apple shares", category: "stocks", currency: "USD", symbol: "AAPL", quantity: 25, costBasis: 4200, updatedAt: at },
+    { id: id(), name: "S&P 500 ETF", category: "stocks", currency: "USD", symbol: "SPY", quantity: 10, costBasis: 6100, updatedAt: at },
     { id: id(), name: "Gold coins", category: "gold", currency: "USD", symbol: "XAU/USD", quantity: 3, updatedAt: at },
     { id: id(), name: "Bitcoin", category: "crypto", currency: "USD", symbol: "BTC/USD", quantity: 0.05, updatedAt: at },
     { id: id(), name: "Apartment", category: "property", currency: "USD", value: 180000, updatedAt: at },
@@ -89,19 +89,27 @@ export function Wealth() {
                   <li key={a.id} className="flex flex-wrap items-center gap-3 py-3">
                     <div className="min-w-0 flex-1">
                       <p className="font-medium">{a.name}</p>
-                      <p className="text-xs text-muted">
+                      <p className="sensitive text-xs text-muted">
                         {CATEGORY_LABEL[a.category]}
                         {a.symbol ? ` · ${a.quantity} × ${a.symbol}` : ` · ${money(a.value ?? 0, a.currency)}`}
                       </p>
                     </div>
-                    <div className="text-right tabular">
+                    <div className="sensitive text-right tabular">
                       {v === null || v === undefined ? (
                         <Badge tone="warn">{loading ? "Pricing…" : "Unpriced"}</Badge>
                       ) : (
-                        <span className={a.category === "debt" ? "text-down" : ""}>
-                          {a.category === "debt" ? "−" : ""}
-                          {money(Math.abs(v), s.baseCurrency)}
-                        </span>
+                        <>
+                          <p className={a.category === "debt" ? "text-down" : ""}>
+                            {a.category === "debt" ? "−" : ""}
+                            {money(Math.abs(v), s.baseCurrency)}
+                          </p>
+                          {nw.gains[a.id] && (
+                            <p className={`text-xs ${nw.gains[a.id].gain >= 0 ? "text-up" : "text-down"}`}>
+                              {nw.gains[a.id].gain >= 0 ? "+" : "−"}
+                              {money(Math.abs(nw.gains[a.id].gain), s.baseCurrency, true)} ({pct(nw.gains[a.id].pct)})
+                            </p>
+                          )}
+                        </>
                       )}
                     </div>
                     <div className="flex gap-1">

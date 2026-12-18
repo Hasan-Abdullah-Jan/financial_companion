@@ -30,6 +30,9 @@ export interface NetWorth {
   debt: number;
   byCategory: { category: AssetCategory; value: number; share: number }[];
   perAsset: Record<string, number | null>;
+  /** Unrealised gain per asset with a cost basis, in base currency. */
+  gains: Record<string, { gain: number; pct: number }>;
+  totalGain: { gain: number; pct: number; cost: number } | null;
   unpriced: string[]; // asset ids excluded for missing price or FX rate
 }
 
@@ -38,6 +41,9 @@ export function computeNetWorth(assets: Asset[], prices: PriceMap, rates: Rates,
   let debt = 0;
   const cat = new Map<AssetCategory, number>();
   const perAsset: Record<string, number | null> = {};
+  const gains: Record<string, { gain: number; pct: number }> = {};
+  let costSum = 0;
+  let gainSum = 0;
   const unpriced: string[] = [];
 
   for (const a of assets) {
@@ -50,6 +56,12 @@ export function computeNetWorth(assets: Asset[], prices: PriceMap, rates: Rates,
     }
     if (a.category === "debt") debt += Math.abs(v);
     else {
+      const cost = a.costBasis ? convert(a.costBasis, a.currency, base, rates) : null;
+      if (cost) {
+        gains[a.id] = { gain: v - cost, pct: ((v - cost) / cost) * 100 };
+        costSum += cost;
+        gainSum += v - cost;
+      }
       gross += v;
       cat.set(a.category, (cat.get(a.category) ?? 0) + v);
     }
@@ -59,7 +71,8 @@ export function computeNetWorth(assets: Asset[], prices: PriceMap, rates: Rates,
     .map(([category, value]) => ({ category, value, share: gross > 0 ? value / gross : 0 }))
     .sort((x, y) => y.value - x.value);
 
-  return { currency: base, total: gross - debt, assets: gross, debt, byCategory, perAsset, unpriced };
+  const totalGain = costSum > 0 ? { gain: gainSum, pct: (gainSum / costSum) * 100, cost: costSum } : null;
+  return { currency: base, total: gross - debt, assets: gross, debt, byCategory, perAsset, gains, totalGain, unpriced };
 }
 
 /** Plain-language observations — informational, never recommendations. */

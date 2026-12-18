@@ -33,7 +33,19 @@ export interface Asset {
   value?: number; // manual valuation in `currency`
   symbol?: string; // market symbol for live pricing, e.g. "AAPL", "XAU/USD"
   quantity?: number;
+  costBasis?: number; // optional total amount paid, in `currency`
   updatedAt: string; // ISO date
+}
+
+export interface Goal {
+  id: string;
+  name: string;
+  target: number; // in base currency, today's money
+  saved: number; // amount already set aside (ignored when trackNetWorth)
+  trackNetWorth: boolean; // e.g. financial independence: progress = net worth
+  monthly: number; // planned monthly contribution
+  deadline: string; // YYYY-MM
+  createdAt: string;
 }
 
 export type AlertKind = "above" | "below" | "move";
@@ -61,6 +73,8 @@ export interface AppState {
   alerts: PriceAlert[];
   interests: string[];
   history: NetWorthSnapshot[];
+  goals: Goal[];
+  privacy: boolean; // blur amounts on screen
 }
 
 export interface Quote {
