@@ -152,7 +152,7 @@ function Detail({ symbol }: { symbol: string }) {
       {topic && (
         <div className="mt-6">
           <h3 className="mb-1 text-sm font-medium text-muted">Latest on {topic}</h3>
-          <NewsList topics={[topic]} limit={5} />
+          <NewsList topics={[topic]} symbols={[symbol]} limit={5} />
         </div>
       )}
     </Card>

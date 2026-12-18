@@ -33,7 +33,7 @@ Deliberately excluded: bank integrations, trade execution, personalised investme
 | AI | Gemini via Google AI Studio | Free-tier prompts may be used by Google; switch to paid before real users. |
 | Market data | Twelve Data | Free tier is personal use, 8 req/min; buy a plan before charging. |
 | Economy | FRED | Free; show the required FRED® notice (done in-app). |
-| News | GDELT | Free and open; link to publishers. |
+| News | Finnhub (GDELT as no-key fallback) | Finnhub free key for beta, paid before charging; GDELT is free but rate-limited per IP. |
 | FX | open.er-api.com | Free daily rates; attribution required (done in-app). |
 | Accounts & sync (phase 2) | Supabase | Free projects pause after a week idle. |
 | Payments (phase 2) | Lemon Squeezy or Paddle | Merchant of record handles global VAT/sales tax. |

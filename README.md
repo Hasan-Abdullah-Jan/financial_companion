@@ -37,8 +37,9 @@ Open http://localhost:3000. **It runs with no keys at all:** market and economic
 | `GEMINI_API_KEY` | AI companion | https://aistudio.google.com/apikey |
 | `TWELVE_DATA_API_KEY` | Live quotes, charts, search | https://twelvedata.com |
 | `FRED_API_KEY` | Live US economic indicators | https://fred.stlouisfed.org/docs/api/api_key.html |
+| `FINNHUB_API_KEY` | Reliable financial news (recommended) | https://finnhub.io |
 
-News (GDELT) and exchange rates (open.er-api.com) need no key.
+Exchange rates (open.er-api.com) need no key. Without a Finnhub key, news falls back to GDELT, which needs none but is slow and rate-limited to one request every 5 seconds per IP. Shared hosting IPs often hit that limit, and the app then shows "News is temporarily unavailable" rather than invented stories.
 
 ## Quality checks
 
@@ -60,7 +61,7 @@ Runs type-checking, lint, unit tests (net worth, FX, alerts, input validation, i
 app/            pages and /api route handlers
 components/     UI (views/ holds one component per page)
 lib/            domain logic (wealth, alerts, guardrails, validation), store, hooks
-lib/providers/  Twelve Data, FRED, GDELT, exchange rates, Gemini
+lib/providers/  Twelve Data, FRED, Finnhub/GDELT, exchange rates, Gemini
 tests/          Vitest unit tests
 ```
 

@@ -13,7 +13,7 @@ export function News() {
   const hydrated = useHydrated();
   const [draft, setDraft] = useState("");
   const [withWatchlist, setWithWatchlist] = useState(true);
-  const companies = useWatchlistTopics(s.watchlist);
+  const { topics: companies, ready } = useWatchlistTopics(s.watchlist);
   const topics = [...s.interests, ...(withWatchlist ? companies : [])];
 
   const add = (t: string) => {
@@ -28,7 +28,7 @@ export function News() {
       <PageHeader title="News" subtitle="Real headlines from the last 3 days, filtered to what you follow." />
       <div className="grid gap-5 lg:grid-cols-3">
         <Card title="Your feed" className="lg:col-span-2">
-          {hydrated ? <NewsList key={topics.join("|")} topics={topics} /> : <Skeleton className="h-40" />}
+          {hydrated && ready ? <NewsList key={topics.join("|")} topics={topics} symbols={withWatchlist ? s.watchlist : []} /> : <Skeleton className="h-40" />}
         </Card>
         <Card title="Interests">
           {hydrated && (

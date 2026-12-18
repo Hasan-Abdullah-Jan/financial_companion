@@ -38,7 +38,8 @@ describe("chat input", () => {
 
 describe("news query", () => {
   it("quotes phrases and drops short terms", () => {
-    expect(buildQuery(["stock market", "AI", "gold"])).toBe('("stock market" OR gold) sourcelang:english');
+    expect(buildQuery(["stock market", "AI", "Gold"])).toBe('(gold OR "stock market") sourcelang:english');
+    expect(buildQuery(["Gold", "gold "])).toBe("gold sourcelang:english");
     expect(buildQuery(["ab"])).toBeNull();
   });
 });
@@ -87,5 +88,34 @@ describe("money format", () => {
     expect(money(95000, "USD", true)).toBe("$95,000");
     expect(money(216400, "USD", true)).toBe("$216.4K");
     expect(money(1234.5, "EUR")).toBe("€1,234.50");
+  });
+});
+
+describe("cleanTitle", () => {
+  it("restores punctuation spacing from GDELT", async () => {
+    const { cleanTitle } = await import("@/lib/newsQuery");
+    expect(cleanTitle("Inflation remained at 3 . 6 % last month – what does that mean for you ? ")).toBe(
+      "Inflation remained at 3.6% last month – what does that mean for you?",
+    );
+    expect(cleanTitle("Apple ' s shares ( AAPL ) rise , analysts say")).toBe("Apple's shares (AAPL) rise, analysts say");
+  });
+});
+
+describe("finnhub ranking", () => {
+  it("normalises, dedupes, filters by topic and keeps company news first", async () => {
+    const { fromFinnhub, rankForTopics } = await import("@/lib/newsQuery");
+    const general = fromFinnhub([
+      [
+        { headline: "Inflation cools in November", url: "https://a.com/1", datetime: 1_800_000_000, source: "A" },
+        { headline: "Inflation cools in November", url: "https://a.com/dup", datetime: 1_800_000_001 },
+        { headline: "Oil rises", url: "https://b.com/2", datetime: 1_800_000_100 },
+        { headline: "", url: "https://c.com/3" },
+      ],
+    ]);
+    expect(general.map((g) => g.title)).toEqual(["Oil rises", "Inflation cools in November"]);
+    const company = fromFinnhub([[{ headline: "Apple launches", url: "https://d.com/4", datetime: 1_800_000_050 }]]);
+    const ranked = rankForTopics(general, company, ["inflation"]);
+    expect(ranked[0].title).toBe("Apple launches");
+    expect(ranked[1].title).toBe("Inflation cools in November");
   });
 });

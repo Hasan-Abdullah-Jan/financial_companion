@@ -78,7 +78,8 @@ export function useDailySnapshot(nw: NetWorth, loading: boolean, hasAssets: bool
 }
 
 /** News topics derived from watchlist company names (tickers are ambiguous search terms). */
-export function useWatchlistTopics(symbols: string[]): string[] {
-  const { map } = useQuotes(symbols);
-  return useMemo(() => [...new Set(symbols.map((s) => newsTopic(map[s]?.name)).filter((t): t is string => !!t))], [symbols, map]);
+export function useWatchlistTopics(symbols: string[]): { topics: string[]; ready: boolean } {
+  const { map, loading } = useQuotes(symbols);
+  const topics = useMemo(() => [...new Set(symbols.map((s) => newsTopic(map[s]?.name)).filter((t): t is string => !!t))], [symbols, map]);
+  return { topics, ready: !loading };
 }

@@ -31,7 +31,7 @@ export default function Page() {
               Bank of St. Louis.
             </li>
             <li>
-              News: The GDELT Project. Headlines link to their original publishers.
+              News: Finnhub and The GDELT Project. Headlines link to their original publishers.
             </li>
             <li>
               <a href="https://www.exchangerate-api.com" className="underline" rel="noopener noreferrer" target="_blank">

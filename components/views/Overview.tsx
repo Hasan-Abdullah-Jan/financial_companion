@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Indicators } from "../Indicators";
 import { NetWorthCard } from "../NetWorthCard";
 import { NewsList } from "../NewsList";
-import { Card } from "../ui";
+import { Card, Skeleton } from "../ui";
 import { Watchlist } from "../Watchlist";
 import { useDailySnapshot, usePortfolio, useWatchlistTopics } from "@/lib/hooks";
 import { useAppState, useHydrated } from "@/lib/store";
@@ -61,7 +61,7 @@ export function Overview() {
             </Link>
           }
         >
-          {hydrated && <NewsList topics={[...s.interests, ...companies]} limit={6} />}
+          {hydrated && companies.ready ? <NewsList topics={[...s.interests, ...companies.topics]} symbols={s.watchlist} limit={6} /> : <Skeleton className="h-40" />}
         </Card>
       </div>
       <div className="space-y-5">

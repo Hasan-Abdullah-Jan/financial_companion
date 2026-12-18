@@ -14,10 +14,12 @@ function ago(iso: string, now: number): string {
   return h < 48 ? `${h}h ago` : `${Math.round(h / 24)}d ago`;
 }
 
-export function NewsList({ topics, limit = 25 }: { topics: string[]; limit?: number }) {
+export function NewsList({ topics, symbols = [], limit = 25 }: { topics: string[]; symbols?: string[]; limit?: number }) {
   const fetchedAt = useNow();
   const query = topics.filter((t) => t.trim().length >= 3).join(",");
-  const { data, error, loading } = useFetch<{ items: NewsItem[] }>(query ? `/api/news?topics=${encodeURIComponent(query)}` : null, 10 * 60_000);
+  const tickers = symbols.filter((s) => !s.includes("/")).slice(0, 5).join(",");
+  const url = query ? `/api/news?topics=${encodeURIComponent(query)}${tickers ? `&symbols=${encodeURIComponent(tickers)}` : ""}` : null;
+  const { data, error, loading } = useFetch<{ items: NewsItem[] }>(url, 10 * 60_000);
 
   if (!query) return <Empty title="No topics yet">Add topics or watchlist symbols to personalise your feed.</Empty>;
   if (loading) return <div className="space-y-3">{Array.from({ length: Math.min(limit, 5) }, (_, i) => <Skeleton key={i} className="h-12 w-full" />)}</div>;
