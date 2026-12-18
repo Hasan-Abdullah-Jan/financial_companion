@@ -26,7 +26,10 @@ export function AssetForm({ initial, baseCurrency, onSave, onCancel }: { initial
     const currency = String(f.get("currency") ?? "").toUpperCase();
     if (!name) return setError("Give this asset a name.");
     if (!isCurrency(currency)) return setError("Choose a valid 3-letter currency.");
-    const base = { id: initial?.id ?? crypto.randomUUID(), name: name.slice(0, 80), category, currency, updatedAt: new Date().toISOString() };
+    const costRaw = String(f.get("costBasis") ?? "").trim();
+    const costBasis = costRaw ? Number(costRaw) : undefined;
+    if (costBasis !== undefined && (!Number.isFinite(costBasis) || costBasis <= 0)) return setError("Total cost must be greater than zero, or left empty.");
+    const base = { id: initial?.id ?? crypto.randomUUID(), name: name.slice(0, 80), category, currency, costBasis: category === "debt" ? undefined : costBasis, updatedAt: new Date().toISOString() };
     if (live) {
       const symbol = normalizeSymbol(f.get("symbol"));
       const quantity = Number(f.get("quantity"));
@@ -104,6 +107,12 @@ export function AssetForm({ initial, baseCurrency, onSave, onCancel }: { initial
           </datalist>
         </label>
       </div>
+      {category !== "debt" && (
+        <label className="block text-sm sm:w-1/3">
+          <span className="mb-1.5 block text-muted">Total cost (optional, in this currency)</span>
+          <input name="costBasis" type="number" step="any" min="0" inputMode="decimal" defaultValue={initial?.costBasis} placeholder="Shows gain or loss" />
+        </label>
+      )}
       {live && <p className="text-xs text-muted">Live holdings are valued in the market&apos;s quote currency and converted to your base currency.</p>}
       {error && (
         <p role="alert" className="text-sm text-down">

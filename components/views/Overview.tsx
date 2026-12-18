@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { DailyBrief } from "../DailyBrief";
 import { Indicators } from "../Indicators";
 import { NetWorthCard } from "../NetWorthCard";
 import { NewsList } from "../NewsList";
@@ -27,6 +28,7 @@ export function Overview() {
   return (
     <div className="grid gap-5 lg:grid-cols-3">
       <div className="space-y-5 lg:col-span-2">
+        {hydrated && <DailyBrief nw={nw} loading={loading} />}
         <NetWorthCard nw={nw} history={s.history} loading={loading} hydrated={hydrated} />
         {notes.length > 0 && s.assets.length > 0 && (
           <Card title="Observations">

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { LineChart } from "./LineChart";
 import { Badge, Card, Change, Skeleton } from "./ui";
-import { money } from "@/lib/format";
+import { money, pct } from "@/lib/format";
 import type { NetWorth } from "@/lib/wealth";
 import { CATEGORY_LABEL, type NetWorthSnapshot } from "@/lib/types";
 
@@ -39,15 +39,24 @@ export function NetWorthCard({ nw, history, loading, hydrated }: { nw: NetWorth;
       ) : (
         <>
           <div className="flex flex-wrap items-baseline gap-3">
-            <p className="text-4xl font-semibold tracking-tight tabular">{money(nw.total, nw.currency)}</p>
+            <p className="sensitive text-4xl font-semibold tracking-tight tabular">{money(nw.total, nw.currency)}</p>
             {delta !== null && <Change value={delta} className="text-sm" />}
             {loading && <Badge>Updating…</Badge>}
           </div>
-          <p className="mt-1 text-xs text-muted tabular">
+          <p className="sensitive mt-1 text-xs text-muted tabular">
             Assets {money(nw.assets, nw.currency, true)} · Debt {money(nw.debt, nw.currency, true)}
+            {nw.totalGain && (
+              <>
+                {" · "}Unrealised {nw.totalGain.gain >= 0 ? "gain" : "loss"}{" "}
+                <span className={nw.totalGain.gain >= 0 ? "text-up" : "text-down"}>
+                  {nw.totalGain.gain >= 0 ? "+" : "−"}
+                  {money(Math.abs(nw.totalGain.gain), nw.currency, true)} ({pct(nw.totalGain.pct)})
+                </span>
+              </>
+            )}
           </p>
           {series.length >= 2 && (
-            <div className="mt-4">
+            <div className="sensitive mt-4">
               <LineChart points={series.map((h) => ({ t: h.date, c: h.value }))} height={64} compact />
             </div>
           )}

@@ -12,6 +12,7 @@ export const metadata: Metadata = {
   title: { default: "Financial Companion — your personal financial intelligence", template: "%s · Financial Companion" },
   description:
     "Track your wealth in any currency, understand markets, follow the news that matters to you, and ask an AI companion anything about money.",
+  appleWebApp: { capable: true, title: "Companion", statusBarStyle: "black-translucent" },
 };
 
 export const viewport: Viewport = { themeColor: "#0a0d12" };

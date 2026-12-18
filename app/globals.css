@@ -50,3 +50,10 @@ input::placeholder,
 textarea::placeholder {
   color: #5d6676;
 }
+
+/* Privacy mode: blur personal amounts (toggle in navigation). */
+html[data-privacy] .sensitive {
+  filter: blur(9px);
+  user-select: none;
+  transition: filter 0.15s;
+}

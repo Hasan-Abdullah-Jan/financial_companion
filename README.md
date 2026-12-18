@@ -8,13 +8,15 @@ Product strategy, pricing and launch plan: **[PRODUCT.md](PRODUCT.md)**.
 
 | | |
 | --- | --- |
-| **Overview** | Net worth, allocation, observations, watchlist, economic indicators, news for you |
+| **Overview** | Daily brief, net worth, allocation, unrealised gain, observations, watchlist, economy, news for you |
 | **Companion** | Streaming AI chat with financial guardrails; optional portfolio context; "Explain this move" from any asset |
 | **Wealth** | Cash, stocks, crypto, gold, property, retirement, other and debt — manual or live-priced, in any currency |
 | **Markets** | Global search, quotes, 1M–5Y charts, 52-week range, watchlist |
 | **News** | Real headlines for your topics and watchlist companies |
+| **Goals** | Goal tracking with progress, projected dates under 3 return scenarios, required monthly saving; growth explorer |
 | **Alerts** | Above/below price and daily-move alerts with browser notifications |
 | **Settings** | Export, import or erase all data |
+| **Everywhere** | Privacy mode (blur amounts), installable app (PWA), mobile layout |
 
 ## Quick start
 

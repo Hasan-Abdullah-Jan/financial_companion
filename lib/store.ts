@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { ASSET_CATEGORIES, type AppState, type Asset, type PriceAlert } from "./types";
+import { ASSET_CATEGORIES, type AppState, type Asset, type Goal, type PriceAlert } from "./types";
 import { isCurrency, isFiniteNumber, normalizeSymbol } from "./validate";
 
 /**
@@ -19,6 +19,8 @@ export const DEFAULT_STATE: AppState = {
   alerts: [],
   interests: ["stock market", "inflation", "interest rates"],
   history: [],
+  goals: [],
+  privacy: false,
 };
 
 let state: AppState | null = null;
@@ -34,8 +36,9 @@ export function sanitize(input: unknown): AppState {
     const symbol = a.symbol ? normalizeSymbol(a.symbol) ?? undefined : undefined;
     const quantity = isFiniteNumber(a.quantity) ? a.quantity : undefined;
     const value = isFiniteNumber(a.value) ? a.value : undefined;
+    const costBasis = isFiniteNumber(a.costBasis) && a.costBasis > 0 ? a.costBasis : undefined;
     if (!(symbol && quantity !== undefined) && value === undefined) return [];
-    return [{ id: str(a.id), name: str(a.name), category: a.category, currency: a.currency, symbol, quantity, value, updatedAt: str(a.updatedAt, 30) }];
+    return [{ id: str(a.id), name: str(a.name), category: a.category, currency: a.currency, symbol, quantity, value, costBasis, updatedAt: str(a.updatedAt, 30) }];
   });
   const alerts: PriceAlert[] = (Array.isArray(s.alerts) ? s.alerts : []).flatMap((a): PriceAlert[] => {
     const symbol = a && normalizeSymbol(a.symbol);
@@ -51,6 +54,12 @@ export function sanitize(input: unknown): AppState {
   const history = (Array.isArray(s.history) ? s.history : [])
     .filter((h) => h && /^\d{4}-\d{2}-\d{2}$/.test(h.date) && isFiniteNumber(h.value) && isCurrency(h.currency))
     .slice(-730);
+  const goals: Goal[] = (Array.isArray(s.goals) ? s.goals : []).flatMap((g): Goal[] => {
+    if (!g || !str(g.id) || !str(g.name) || !isFiniteNumber(g.target) || g.target <= 0) return [];
+    if (typeof g.deadline !== "string" || !/^\d{4}-\d{2}$/.test(g.deadline)) return [];
+    const nonNeg = (n: unknown) => (isFiniteNumber(n) && n >= 0 ? n : 0);
+    return [{ id: str(g.id), name: str(g.name), target: g.target, saved: nonNeg(g.saved), trackNetWorth: g.trackNetWorth === true, monthly: nonNeg(g.monthly), deadline: g.deadline, createdAt: str(g.createdAt, 30) }];
+  }).slice(0, 20);
   return {
     version: 1,
     baseCurrency: isCurrency(s.baseCurrency) ? s.baseCurrency : "USD",
@@ -59,6 +68,8 @@ export function sanitize(input: unknown): AppState {
     alerts,
     interests,
     history,
+    goals,
+    privacy: s.privacy === true,
   };
 }
 
@@ -128,6 +139,10 @@ export const actions = {
       const rest = s.history.filter((h) => !(h.date === date && h.currency === currency));
       return { ...s, history: [...rest, { date, value, currency }].sort((a, b) => a.date.localeCompare(b.date)).slice(-730) };
     }),
+  upsertGoal: (g: Goal) =>
+    update((s) => ({ ...s, goals: s.goals.some((x) => x.id === g.id) ? s.goals.map((x) => (x.id === g.id ? g : x)) : [...s.goals, g] })),
+  removeGoal: (id: string) => update((s) => ({ ...s, goals: s.goals.filter((g) => g.id !== id) })),
+  togglePrivacy: () => update((s) => ({ ...s, privacy: !s.privacy })),
   replaceAll: (next: unknown) => update(() => sanitize(next)),
   reset: () => update(() => DEFAULT_STATE),
 };
