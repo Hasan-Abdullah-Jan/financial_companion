@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { LineChart } from "./LineChart";
+import { CountUp } from "./motion";
 import { Badge, Card, Change, Skeleton } from "./ui";
 import { money, pct } from "@/lib/format";
 import type { NetWorth } from "@/lib/wealth";
@@ -9,7 +10,7 @@ import { CATEGORY_LABEL, type NetWorthSnapshot } from "@/lib/types";
 
 const PALETTE = ["#3ddc97", "#5b8def", "#f5c451", "#c084fc", "#ff9f6b", "#4dd0e1", "#9aa5b8"];
 
-export function NetWorthCard({ nw, history, loading, hydrated }: { nw: NetWorth; history: NetWorthSnapshot[]; loading: boolean; hydrated: boolean }) {
+export function NetWorthCard({ nw, history, loading, hydrated, className = "" }: { nw: NetWorth; history: NetWorthSnapshot[]; loading: boolean; hydrated: boolean; className?: string }) {
   const series = history.filter((h) => h.currency === nw.currency);
   const prev = series.length >= 2 ? series[series.length - 2].value : null;
   const delta = prev && prev !== 0 ? ((nw.total - prev) / Math.abs(prev)) * 100 : null;
@@ -17,6 +18,7 @@ export function NetWorthCard({ nw, history, loading, hydrated }: { nw: NetWorth;
 
   return (
     <Card
+      className={className}
       title="Net worth"
       action={
         <Link href="/wealth" className="text-xs text-muted hover:text-text">
@@ -39,7 +41,9 @@ export function NetWorthCard({ nw, history, loading, hydrated }: { nw: NetWorth;
       ) : (
         <>
           <div className="flex flex-wrap items-baseline gap-3">
-            <p className="sensitive text-4xl font-semibold tracking-tight tabular">{money(nw.total, nw.currency)}</p>
+            <p className="sensitive text-4xl font-semibold tracking-tight md:text-5xl">
+              <CountUp value={nw.total} format={(n) => money(n, nw.currency)} />
+            </p>
             {delta !== null && <Change value={delta} className="text-sm" />}
             {loading && <Badge>Updating…</Badge>}
           </div>

@@ -5,6 +5,7 @@ import type { CompanionAction } from "@/lib/companion/schema";
 import { money, price } from "@/lib/format";
 import { monthLabel } from "@/lib/planning";
 import { actions, useAppState } from "@/lib/store";
+import { toast } from "@/lib/toast";
 import { Button } from "../ui";
 
 function describe(a: CompanionAction, base: string): string {
@@ -27,11 +28,23 @@ export function ActionCard({ action }: { action: CompanionAction }) {
 
   function confirm() {
     const now = new Date().toISOString();
-    if (action.type === "create_alert") actions.addAlert({ id: crypto.randomUUID(), symbol: action.symbol, kind: action.condition, threshold: action.threshold, active: true, createdAt: now });
-    if (action.type === "add_to_watchlist" && !s.watchlist.includes(action.symbol)) actions.toggleWatch(action.symbol);
-    if (action.type === "create_goal")
-      actions.upsertGoal({ id: crypto.randomUUID(), name: action.name, target: action.target, saved: 0, trackNetWorth: false, monthly: action.monthly, deadline: action.deadline, createdAt: now });
+    const id = crypto.randomUUID();
+    let undo = () => {};
+    if (action.type === "create_alert") {
+      actions.addAlert({ id, symbol: action.symbol, kind: action.condition, threshold: action.threshold, active: true, createdAt: now });
+      undo = () => actions.removeAlert(id);
+    }
+    if (action.type === "add_to_watchlist" && !s.watchlist.includes(action.symbol)) {
+      actions.toggleWatch(action.symbol);
+      undo = () => actions.toggleWatch(action.symbol);
+    }
+    if (action.type === "create_goal") {
+      actions.upsertGoal({ id, name: action.name, target: action.target, saved: 0, trackNetWorth: false, monthly: action.monthly, deadline: action.deadline, createdAt: now });
+      undo = () => actions.removeGoal(id);
+    }
     setState("done");
+    const what = { create_alert: "Alert created", add_to_watchlist: "Added to watchlist", create_goal: "Goal created" }[action.type];
+    toast(what, { action: { label: "Undo", run: () => (undo(), setState("open")) } });
   }
 
   if (state === "dismissed") return null;

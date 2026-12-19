@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { AlertWatcher } from "@/components/AlertWatcher";
+import { AskPanel } from "@/components/companion/AskPanel";
+import { Toaster } from "@/components/Toaster";
 import { CommandPalette } from "@/components/CommandPalette";
 import { Nav } from "@/components/Nav";
 
@@ -18,6 +20,8 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
       </div>
       <AlertWatcher />
       <CommandPalette />
+      <AskPanel />
+      <Toaster />
     </div>
   );
 }

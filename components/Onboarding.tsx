@@ -36,6 +36,8 @@ export function Onboarding() {
       const base = { id: crypto.randomUUID(), name: q.label.replace(/ \(.*\)$/, ""), category: q.category, currency, updatedAt: at };
       assets.push(q.live ? { ...base, currency: "USD", symbol: q.live, quantity: n } : { ...base, value: n });
     }
+    const num = (k: string) => (values[k] && Number.isFinite(Number(values[k])) && Number(values[k]) >= 0 ? Number(values[k]) : null);
+    actions.setProfile({ income: num("income"), spending: num("spending") });
     actions.setBaseCurrency(currency);
     actions.setInterests(topics.slice(0, 8));
     assets.forEach(actions.upsertAsset);
@@ -114,6 +116,18 @@ export function Onboarding() {
               </label>
             ))}
           </div>
+          <h2 className="mt-8 text-sm font-medium">Your month (optional, unlocks your health score)</h2>
+          <div className="mt-3 grid gap-4 sm:grid-cols-2">
+            {[
+              { key: "income", label: "Take-home income per month" },
+              { key: "spending", label: "Spending per month" },
+            ].map((f) => (
+              <label key={f.key} className="block text-sm">
+                <span className="mb-1 block">{f.label}</span>
+                <input type="number" min="0" step="any" inputMode="decimal" placeholder={`0 ${currency}`} value={values[f.key] ?? ""} onChange={(e) => setValues({ ...values, [f.key]: e.target.value })} />
+              </label>
+            ))}
+          </div>
           {error && (
             <p role="alert" className="mt-4 text-sm text-down">
               {error}
@@ -144,8 +158,9 @@ export function Onboarding() {
           <h1 className="text-3xl font-semibold tracking-tight">You&apos;re set.</h1>
           <ul className="mt-6 space-y-3 text-sm">
             {[
+              "Your financial health score shows where you stand, and your next moves, ranked by impact.",
               "Your daily brief summarises what changed — facts, never tips.",
-              "Ask the companion anything; it explains, you decide.",
+              "Press / on any page to ask the companion. It checks live data and shows its sources; you decide.",
               "Set goals to see when you'll get there, and alerts for prices that matter.",
               "Tap the eye icon any time to hide amounts on screen.",
             ].map((t) => (

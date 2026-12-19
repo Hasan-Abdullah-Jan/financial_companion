@@ -65,6 +65,12 @@ export interface NetWorthSnapshot {
   currency: string;
 }
 
+/** Monthly cash flow in the base currency; null until the user tells us. */
+export interface MoneyProfile {
+  income: number | null; // take-home pay per month
+  spending: number | null; // typical spending per month
+}
+
 export interface AppState {
   version: 1;
   baseCurrency: string;
@@ -74,6 +80,7 @@ export interface AppState {
   interests: string[];
   history: NetWorthSnapshot[];
   goals: Goal[];
+  profile: MoneyProfile;
   privacy: boolean; // blur amounts on screen
   onboarded: boolean;
 }

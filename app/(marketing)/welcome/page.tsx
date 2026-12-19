@@ -11,10 +11,11 @@ export const metadata: Metadata = {
 
 const FEATURES = [
   { title: "Every asset, every currency", body: "Cash in PKR, a flat in AED, gold, US shares and crypto — netted against debt in one base currency, priced live across 160+ currencies." },
-  { title: "An AI that explains, not sells", body: "Ask about any concept, market move or your own situation. Tap “Explain this move” on any asset. It never tells you what to buy." },
+  { title: "A companion that does the work", body: "It checks live prices, runs the numbers on risk and return, reads the news and your own finances, then shows its sources. It suggests alerts and goals; you confirm. It never tells you what to buy." },
   { title: "Goals you can see", body: "Know when you'll reach a home deposit or financial independence under cautious, balanced and optimistic scenarios — and what to save to get there." },
-  { title: "Your 30-second daily brief", body: "What changed in your net worth, your watchlist, your alerts and your goals. Facts only." },
-  { title: "Markets & news that matter to you", body: "Global quotes and charts, plus real headlines filtered to your interests and watchlist." },
+  { title: "Your financial health score", body: "One number from six pillars — safety net, savings rate, debt, diversification, liquidity, goals — with your next moves ranked by impact." },
+  { title: "Stress-test your life", body: "See what a 2008-style crash, a crypto winter or a currency shock would do to everything you own, and how long your savings would last." },
+  { title: "Markets, news & a daily brief", body: "Live quotes and charts, real headlines filtered to your interests, and a 30-second brief of what changed." },
   { title: "Private by design", body: "No bank logins. Your data stays on your device. Hide amounts with one tap. Export everything anytime." },
 ];
 
