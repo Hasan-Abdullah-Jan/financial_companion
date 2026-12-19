@@ -3,11 +3,20 @@ import { cacheLife } from "next/cache";
 import { demoQuote, demoSearch, demoSeries } from "../demo";
 import type { Quote, Result, SeriesPoint, SymbolMatch } from "../types";
 import { num } from "../validate";
+import { coinbaseProduct, coinbaseQuote, coinbaseSeries } from "./coinbase";
 import { getJson, today } from "./http";
 
+/**
+ * Market data tiers, most authoritative first:
+ *   1. Twelve Data (TWELVE_DATA_API_KEY) — stocks, ETFs, indices, FX, spot metals, crypto worldwide.
+ *   2. Coinbase (no key) — real crypto prices, and gold via PAXG, when Twelve Data is absent or fails.
+ *   3. Labelled demo data — only when neither can price the symbol.
+ */
 const BASE = "https://api.twelvedata.com";
 const key = () => process.env.TWELVE_DATA_API_KEY ?? "";
 export const marketLive = () => key().length > 0;
+// The key travels in a header, so it never appears in URLs or upstream logs.
+const auth = () => ({ headers: { Authorization: `apikey ${key()}` } });
 
 type TDError = { status?: string; message?: string };
 const tdError = (d: unknown): string | null => {
@@ -15,9 +24,9 @@ const tdError = (d: unknown): string | null => {
   return e && e.status === "error" ? e.message || "Market data error" : null;
 };
 
-async function fetchQuote(symbol: string): Promise<Result<Quote>> {
+async function tdQuote(symbol: string): Promise<Result<Quote>> {
   "use cache";
-  const r = await getJson(`${BASE}/quote?symbol=${encodeURIComponent(symbol)}&apikey=${key()}`);
+  const r = await getJson(`${BASE}/quote?symbol=${encodeURIComponent(symbol)}`, auth());
   const err = !r.ok ? r.error : tdError(r.data);
   if (err || !r.ok) {
     cacheLife({ stale: 30, revalidate: 30, expire: 60 });
@@ -43,15 +52,15 @@ async function fetchQuote(symbol: string): Promise<Result<Quote>> {
       exchange: d.exchange ? String(d.exchange) : undefined,
       asOf: String(d.datetime ?? today()),
       demo: false,
+      source: "Twelve Data",
+      note: d.is_market_open === false ? "Market closed — last close shown." : undefined,
     },
   };
 }
 
-async function fetchSeries(symbol: string, days: number): Promise<Result<SeriesPoint[]>> {
+async function tdSeries(symbol: string, days: number): Promise<Result<SeriesPoint[]>> {
   "use cache";
-  const r = await getJson(
-    `${BASE}/time_series?symbol=${encodeURIComponent(symbol)}&interval=1day&outputsize=${days}&apikey=${key()}`,
-  );
+  const r = await getJson(`${BASE}/time_series?symbol=${encodeURIComponent(symbol)}&interval=1day&outputsize=${days}`, auth());
   const err = !r.ok ? r.error : tdError(r.data);
   if (err || !r.ok) {
     cacheLife({ stale: 30, revalidate: 30, expire: 60 });
@@ -65,9 +74,9 @@ async function fetchSeries(symbol: string, days: number): Promise<Result<SeriesP
   return { ok: true, data: values };
 }
 
-async function fetchSearch(q: string): Promise<Result<SymbolMatch[]>> {
+async function tdSearch(q: string): Promise<Result<SymbolMatch[]>> {
   "use cache";
-  const r = await getJson(`${BASE}/symbol_search?symbol=${encodeURIComponent(q)}&outputsize=12&apikey=${key()}`);
+  const r = await getJson(`${BASE}/symbol_search?symbol=${encodeURIComponent(q)}&outputsize=12`, auth());
   const err = !r.ok ? r.error : tdError(r.data);
   if (err || !r.ok) {
     cacheLife({ stale: 30, revalidate: 30, expire: 60 });
@@ -85,14 +94,35 @@ async function fetchSearch(q: string): Promise<Result<SymbolMatch[]>> {
   return { ok: true, data };
 }
 
-export function getQuote(symbol: string): Promise<Result<Quote>> {
-  return marketLive() ? fetchQuote(symbol) : Promise.resolve({ ok: true, data: demoQuote(symbol, today()) });
+export async function getQuote(symbol: string): Promise<Result<Quote>> {
+  if (marketLive()) {
+    const r = await tdQuote(symbol);
+    if (r.ok || !coinbaseProduct(symbol)) return r;
+  }
+  if (coinbaseProduct(symbol)) {
+    const r = await coinbaseQuote(symbol);
+    if (r.ok) return r;
+  }
+  return { ok: true, data: demoQuote(symbol, today()) };
 }
 
-export function getSeries(symbol: string, days: number): Promise<Result<SeriesPoint[]>> {
-  return marketLive() ? fetchSeries(symbol, days) : Promise.resolve({ ok: true, data: demoSeries(symbol, days, today()) });
+/** True for markets that trade every day (crypto, and gold when priced via PAXG). */
+export const tradesAllWeek = (symbol: string) => coinbaseProduct(symbol) !== null && !(marketLive() && symbol.startsWith("XAU/"));
+
+/** Daily history. `days` counts trading days (252 ≈ 1 year); 24/7 markets get the same calendar span. */
+export async function getSeries(symbol: string, days: number): Promise<Result<SeriesPoint[]>> {
+  if (tradesAllWeek(symbol)) days = Math.round((days * 365) / 252);
+  if (marketLive()) {
+    const r = await tdSeries(symbol, days);
+    if (r.ok || !coinbaseProduct(symbol)) return r;
+  }
+  if (coinbaseProduct(symbol)) {
+    const r = await coinbaseSeries(symbol, days);
+    if (r.ok) return r;
+  }
+  return { ok: true, data: demoSeries(symbol, days, today()) };
 }
 
 export function searchSymbols(q: string): Promise<Result<SymbolMatch[]>> {
-  return marketLive() ? fetchSearch(q) : Promise.resolve({ ok: true, data: demoSearch(q) });
+  return marketLive() ? tdSearch(q) : Promise.resolve({ ok: true, data: demoSearch(q) });
 }

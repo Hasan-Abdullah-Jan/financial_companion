@@ -26,7 +26,7 @@ describe("symbols", () => {
 describe("chat input", () => {
   it("accepts a valid conversation", () => {
     const r = parseChatInput({ messages: [{ role: "user", content: " hi " }], context: "x" });
-    expect(r).toEqual({ messages: [{ role: "user", content: "hi" }], context: "x" });
+    expect(r).toEqual({ messages: [{ role: "user", content: "hi" }], context: "x", finances: null });
   });
   it("rejects malformed, oversized or system-role input", () => {
     expect(parseChatInput(null)).toHaveProperty("error");
@@ -117,5 +117,13 @@ describe("finnhub ranking", () => {
     const ranked = rankForTopics(general, company, ["inflation"]);
     expect(ranked[0].title).toBe("Apple launches");
     expect(ranked[1].title).toBe("Inflation cools in November");
+  });
+});
+
+describe("onboarding migration", () => {
+  it("skips the first-run flow for users who already have data", () => {
+    expect(sanitize({}).onboarded).toBe(false);
+    expect(sanitize({ assets: [{ id: "1", name: "c", category: "cash", currency: "USD", value: 1 }] }).onboarded).toBe(true);
+    expect(sanitize({ onboarded: true }).onboarded).toBe(true);
   });
 });

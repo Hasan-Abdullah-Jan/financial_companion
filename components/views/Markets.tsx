@@ -88,7 +88,7 @@ function Detail({ symbol }: { symbol: string }) {
         <div>
           <div className="flex items-center gap-2">
             <h2 className="text-xl font-semibold">{symbol}</h2>
-            <DataBadge demo={live === null ? null : !live} />
+            <DataBadge demo={q ? q.demo : live === null ? null : !live} />
           </div>
           <p className="text-sm text-muted">{q ? [q.name, q.exchange, q.currency].filter(Boolean).join(" · ") : loading ? "Loading…" : (err ?? "Unavailable")}</p>
         </div>
@@ -128,6 +128,12 @@ function Detail({ symbol }: { symbol: string }) {
             </div>
           ))}
         </dl>
+      )}
+      {q && (
+        <p className="mt-2 text-[11px] text-muted">
+          Source: {q.source}
+          {q.note ? ` · ${q.note}` : ""}
+        </p>
       )}
 
       <div className="mt-5 flex flex-wrap gap-2">

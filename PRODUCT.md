@@ -16,13 +16,13 @@ Ideal first customers: globally-minded individuals with assets in several curren
 
 ## MVP — the five features (built)
 
-1. **AI Companion** — explains concepts, markets and the user's own situation; guardrails block buy/sell calls and invented figures.
+1. **AI Companion** — an agent that does the work, not just talks: it pulls live prices, computes return, volatility and drawdown, reads news and official data, reviews the user's finances (opt-in), and proposes alerts, goals and watchlist adds the user confirms in one tap. Every answer shows its steps and sources. Quick tools give the same real-data analysis without AI. Guardrails block buy/sell calls and invented figures.
 2. **Wealth Tracker** — manual or live-priced holdings across 8 categories, multi-currency net worth, allocation, daily history, plain-language observations.
 3. **Market Explorer** — global symbol search, quotes, 1M–5Y charts, 52-week range, watchlist.
 4. **Personalised News** — real headlines (last 3 days) for chosen topics and watchlist companies.
 5. **Smart Alerts** — price above/below and daily-move alerts with browser notifications and a 6-hour cooldown.
 
-Plus, built beyond the original five: **Goals & projections** (cautious/balanced/optimistic real-return scenarios, time-to-goal, required monthly saving), a factual **daily brief**, **gain/loss** per holding from cost basis, **privacy mode** that blurs amounts, and an **installable app** (PWA).
+Plus, built beyond the original five: **Goals & projections** (cautious/balanced/optimistic real-return scenarios, time-to-goal, required monthly saving), a factual **daily brief**, **gain/loss** per holding from cost basis, **privacy mode** that blurs amounts, an **installable app** (PWA), a **landing page** with SEO and share images, **first-run onboarding** built for the activation metric, **CSV import**, and a **⌘K command palette**.
 
 Deliberately excluded: bank integrations, trade execution, personalised investment recommendations.
 
@@ -33,8 +33,8 @@ Deliberately excluded: bank integrations, trade execution, personalised investme
 | App | Next.js 16 | — |
 | Hosting | Vercel Hobby (beta) → Cloudflare Workers Paid or Vercel Pro | Vercel Hobby is **non-commercial**: move before the first payment. |
 | AI | Gemini via Google AI Studio | Free-tier prompts may be used by Google; switch to paid before real users. |
-| Market data | Twelve Data | Free tier is personal use, 8 req/min; buy a plan before charging. |
-| Economy | FRED | Free; show the required FRED® notice (done in-app). |
+| Market data | Twelve Data; Coinbase public data for crypto and gold (PAXG) | Twelve Data free tier is personal use, 8 req/min; buy a plan before charging. Coinbase market data needs no key. |
+| Economy | FRED public CSV | Free, no key; show the FRED® notice (done in-app). |
 | News | Finnhub (GDELT as no-key fallback) | Finnhub free key for beta, paid before charging; GDELT is free but rate-limited per IP. |
 | FX | open.er-api.com | Free daily rates; attribution required (done in-app). |
 | Accounts & sync (phase 2) | Supabase | Free projects pause after a week idle. |
@@ -60,7 +60,7 @@ Deliberately excluded: bank integrations, trade execution, personalised investme
 | --- | --- | --- |
 | **0 — Beta (now)** | The MVP in this repo; 20–50 invited users | 40% add 3+ assets; weekly users return |
 | **1 — Monetise** | Supabase auth + encrypted sync, Lemon Squeezy checkout, server-side email alerts (cron), paid AI and market data, commercial hosting | First 10 paying users |
-| **2 — Grow (10–50 paid)** | Weekly AI brief, CSV import, more languages, referral credit | 50 paying, <5% monthly churn |
+| **2 — Grow (10–50 paid)** | Weekly AI brief, more languages, referral credit | 50 paying, <5% monthly churn |
 | **3 — Scale (100+)** | Dividend/income tracking, optional read-only brokerage import, backups, security review | Demand-led |
 
 Upgrade infrastructure only when a metric demands it — not ahead of revenue.

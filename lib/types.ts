@@ -75,6 +75,7 @@ export interface AppState {
   history: NetWorthSnapshot[];
   goals: Goal[];
   privacy: boolean; // blur amounts on screen
+  onboarded: boolean;
 }
 
 export interface Quote {
@@ -90,6 +91,8 @@ export interface Quote {
   exchange?: string;
   asOf: string;
   demo: boolean;
+  source: string; // data provider shown to the user
+  note?: string; // caveat, e.g. a proxy instrument
 }
 
 export interface SeriesPoint {

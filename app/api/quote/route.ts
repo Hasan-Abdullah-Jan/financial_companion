@@ -1,5 +1,5 @@
 import { bad, json } from "@/lib/http-response";
-import { getQuote, marketLive } from "@/lib/providers/market";
+import { getQuote } from "@/lib/providers/market";
 import type { Quote } from "@/lib/types";
 import { parseSymbolList } from "@/lib/validate";
 
@@ -15,5 +15,6 @@ export async function GET(request: Request) {
     if (r.ok) quotes.push(r.data);
     else errors.push({ symbol, error: r.error });
   }
-  return json({ quotes, errors, live: marketLive() }, 200, 60);
+  // "live" only when every returned price is real (not demo).
+  return json({ quotes, errors, live: quotes.length > 0 && !quotes.some((q) => q.demo) }, 200, 60);
 }

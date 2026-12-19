@@ -19,3 +19,14 @@ export async function getJson(url: string, init?: RequestInit, timeoutMs = 8000)
 export function today(): string {
   return new Date().toISOString().slice(0, 10);
 }
+
+/** GET text (CSV etc.) with timeout. Never throws. */
+export async function getText(url: string, timeoutMs = 10000): Promise<Result<string>> {
+  try {
+    const res = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });
+    if (!res.ok) return { ok: false, error: `Upstream ${res.status}` };
+    return { ok: true, data: await res.text() };
+  } catch {
+    return { ok: false, error: "Network error" };
+  }
+}

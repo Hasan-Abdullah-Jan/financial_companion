@@ -54,18 +54,18 @@ export function useRates() {
 }
 
 /** Live net worth across currencies, priced holdings and FX. */
-export function usePortfolio(): { nw: NetWorth; loading: boolean; demo: boolean; fxError: string | null } {
+export function usePortfolio(): { nw: NetWorth; prices: PriceMap; rates: Rates; loading: boolean; demo: boolean; fxError: string | null } {
   const s = useAppState();
   const symbols = s.assets.flatMap((a) => (a.symbol ? [a.symbol] : []));
   const quotes = useQuotes(symbols, 5 * 60_000);
   const fx = useRates();
-  const nw = useMemo(() => {
+  const { nw, prices, rates } = useMemo(() => {
     const prices: PriceMap = Object.fromEntries(Object.values(quotes.map).map((q) => [q.symbol, { price: q.price, currency: q.currency }]));
     // Without FX, same-currency holdings still count; cross-currency ones are flagged as unpriced.
     const rates: Rates = fx.data?.rates ?? {};
-    return computeNetWorth(s.assets, prices, rates, s.baseCurrency);
+    return { nw: computeNetWorth(s.assets, prices, rates, s.baseCurrency), prices, rates };
   }, [s.assets, s.baseCurrency, quotes.map, fx.data]);
-  return { nw, loading: quotes.loading || fx.loading, demo: quotes.live === false, fxError: fx.error };
+  return { nw, prices, rates, loading: quotes.loading || fx.loading, demo: quotes.live === false, fxError: fx.error };
 }
 
 /** Stores one net-worth point per day (local only) once every holding is priced. */

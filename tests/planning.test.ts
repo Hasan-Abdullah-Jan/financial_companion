@@ -48,7 +48,7 @@ describe("gains", () => {
 });
 
 describe("daily brief", () => {
-  const q = (symbol: string, price: number, changePct: number): Quote => ({ symbol, name: symbol, currency: "USD", price, change: 0, changePct, previousClose: price, asOf: "", demo: false });
+  const q = (symbol: string, price: number, changePct: number): Quote => ({ symbol, name: symbol, currency: "USD", price, change: 0, changePct, previousClose: price, asOf: "", demo: false, source: "test" });
   it("summarises facts without advice", () => {
     const nw = computeNetWorth([{ id: "c", name: "Cash", category: "cash", currency: "USD", value: 1100, updatedAt: "" }], {}, { USD: 1 }, "USD");
     const items = buildBrief({

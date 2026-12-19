@@ -1,4 +1,4 @@
-import type { Indicator, Quote, SeriesPoint, SymbolMatch } from "./types";
+import type { Quote, SeriesPoint, SymbolMatch } from "./types";
 
 /**
  * Deterministic synthetic market data used when no API key is configured.
@@ -74,6 +74,7 @@ export function demoQuote(symbol: string, today: string): Quote {
     exchange: "DEMO",
     asOf: today,
     demo: true,
+    source: "Demo data",
   };
 }
 
@@ -82,13 +83,4 @@ export function demoSearch(q: string): SymbolMatch[] {
   return Object.entries(SEEDS)
     .filter(([sym, v]) => sym.includes(needle) || v.name.toUpperCase().includes(needle))
     .map(([symbol, v]) => ({ symbol, name: v.name, exchange: "DEMO", country: "", type: v.type, currency: v.currency }));
-}
-
-export function demoIndicators(today: string): Indicator[] {
-  return [
-    { id: "inflation", label: "US inflation (CPI, YoY)", value: 2.7, unit: "%", asOf: today, demo: true },
-    { id: "fedfunds", label: "Fed funds rate", value: 4.33, unit: "%", asOf: today, demo: true },
-    { id: "us10y", label: "US 10-year yield", value: 4.4, unit: "%", asOf: today, demo: true },
-    { id: "unemployment", label: "US unemployment", value: 4.2, unit: "%", asOf: today, demo: true },
-  ];
 }

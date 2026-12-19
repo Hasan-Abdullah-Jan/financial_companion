@@ -2,64 +2,59 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { ActionCard } from "../companion/ActionCard";
+import { QuickTools } from "../companion/QuickTools";
+import { useFinances } from "../companion/useFinances";
 import { Markdown } from "../Markdown";
 import { Badge, Button, PageHeader } from "../ui";
-import { money, pct, price } from "@/lib/format";
-import { usePortfolio, useQuotes } from "@/lib/hooks";
+import type { CompanionAction, CompanionEvent } from "@/lib/companion/schema";
 import { LIMITS, type ChatMessage } from "@/lib/guardrails";
-import { useAppState } from "@/lib/store";
-import { CATEGORY_LABEL } from "@/lib/types";
 
-const STARTERS = [
-  "How should I think about building an emergency fund?",
-  "Explain compound interest with a simple example",
-  "What does a strong US dollar mean for global markets?",
-  "How do I read a company's earnings report?",
+type Turn =
+  | { role: "user"; content: string }
+  | { role: "assistant"; content: string; steps: string[]; sources: string[]; actions: CompanionAction[]; done: boolean };
+
+const STARTERS: { q: string; finances?: boolean }[] = [
+  { q: "Review my finances — what should I fix first?", finances: true },
+  { q: "Am I on track for my goals? What would get me there faster?", finances: true },
+  { q: "How have Bitcoin and gold compared over the past year, risk included?" },
+  { q: "What do today's interest rates and inflation mean for my savings?" },
 ];
 
-/** Builds the opt-in summary shared with the AI. Shares shapes and totals, never account details. */
-function useContext(): string {
-  const s = useAppState();
-  const { nw } = usePortfolio();
-  const { map } = useQuotes(s.watchlist);
-  const lines: string[] = [];
-  if (s.assets.length) {
-    lines.push(`Net worth: ${money(nw.total, nw.currency)} (assets ${money(nw.assets, nw.currency)}, debt ${money(nw.debt, nw.currency)}).`);
-    lines.push(`Allocation: ${nw.byCategory.map((c) => `${CATEGORY_LABEL[c.category]} ${Math.round(c.share * 100)}%`).join(", ") || "n/a"}.`);
-  }
-  const quotes = s.watchlist.flatMap((w) => (map[w] ? [`${w} ${price(map[w].price)} ${map[w].currency} (${pct(map[w].changePct)} today, as of ${map[w].asOf}${map[w].demo ? ", DEMO DATA — not real" : ""})`] : []));
-  if (quotes.length) lines.push(`Watchlist: ${quotes.join("; ")}.`);
-  if (s.interests.length) lines.push(`Interests: ${s.interests.join(", ")}.`);
-  return lines.join("\n");
-}
+const empty = (): Extract<Turn, { role: "assistant" }> => ({ role: "assistant", content: "", steps: [], sources: [], actions: [], done: false });
 
 export function Companion() {
   const router = useRouter();
   const params = useSearchParams();
   const initialQ = (params.get("q") ?? "").slice(0, LIMITS.chars);
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [turns, setTurns] = useState<Turn[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [share, setShare] = useState(false);
   const [demo, setDemo] = useState(false);
-  const context = useContext();
+  const { snapshot } = useFinances();
   const started = useRef(false);
   const endRef = useRef<HTMLDivElement>(null);
   const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [messages]);
+  }, [turns]);
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
-  async function send(text: string, history: ChatMessage[]) {
+  async function send(text: string, withFinances = share) {
     const q = text.trim();
     if (!q || busy) return;
-    const next: ChatMessage[] = [...history, { role: "user" as const, content: q }].slice(-LIMITS.messages + 1);
-    while (next[0]?.role === "assistant") next.shift(); // conversations must open with the user
-    setMessages([...next, { role: "assistant", content: "" }]);
+    if (withFinances && snapshot) setShare(true);
+    const history: ChatMessage[] = turns.filter((t) => t.content).map((t) => ({ role: t.role, content: t.content }));
+    const messages: ChatMessage[] = [...history, { role: "user" as const, content: q }].slice(-LIMITS.messages + 1);
+    while (messages[0]?.role === "assistant") messages.shift(); // conversations must open with the user
+    const base: Turn[] = [...turns.filter((t) => t.content), { role: "user", content: q }];
+    let reply = empty();
+    const paint = () => setTurns([...base, { ...reply }]);
+    paint();
     setInput("");
     setError("");
     setBusy(true);
@@ -68,7 +63,7 @@ export function Companion() {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: next, context: share ? context : "" }),
+        body: JSON.stringify({ messages, finances: withFinances ? snapshot : null }),
         signal: abortRef.current.signal,
       });
       if (!res.ok || !res.body) {
@@ -78,17 +73,37 @@ export function Companion() {
       setDemo(res.headers.get("X-Demo") === "1");
       const reader = res.body.getReader();
       const dec = new TextDecoder();
-      let acc = "";
+      let buf = "";
+      const apply = (line: string) => {
+        if (!line.trim()) return;
+        let e: CompanionEvent;
+        try {
+          e = JSON.parse(line);
+        } catch {
+          return;
+        }
+        if (e.type === "status") reply = { ...reply, steps: [...reply.steps, e.text] };
+        else if (e.type === "source") reply = { ...reply, sources: [...new Set([...reply.sources, e.label])] };
+        else if (e.type === "action") reply = { ...reply, actions: [...reply.actions, e.action] };
+        else if (e.type === "text") reply = { ...reply, content: reply.content + e.text };
+        else if (e.type === "error") throw new Error(e.message);
+        paint();
+      };
       for (;;) {
         const { done, value } = await reader.read();
         if (done) break;
-        acc += dec.decode(value, { stream: true });
-        setMessages([...next, { role: "assistant", content: acc }]);
+        buf += dec.decode(value, { stream: true });
+        const lines = buf.split("\n");
+        buf = lines.pop() ?? "";
+        lines.forEach(apply);
       }
-      if (!acc.trim()) throw new Error("No answer was returned. Please rephrase and try again.");
+      apply(buf);
+      if (!reply.content.trim()) throw new Error("No answer was returned. Please rephrase and try again.");
+      reply = { ...reply, done: true };
+      paint();
     } catch (e) {
       if ((e as Error).name === "AbortError") return;
-      setMessages(next);
+      setTurns(reply.content ? [...base, { ...reply, done: true }] : base);
       setError((e as Error).message);
     } finally {
       setBusy(false);
@@ -100,7 +115,7 @@ export function Companion() {
     if (!initialQ || started.current) return;
     started.current = true;
     router.replace("/companion", { scroll: false });
-    void send(initialQ, []);
+    void send(initialQ);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialQ]);
 
@@ -108,34 +123,65 @@ export function Companion() {
     <div className="flex min-h-[calc(100dvh-12rem)] flex-col">
       <PageHeader
         title="Companion"
-        subtitle="Ask anything about money, markets or your finances. It explains — you decide."
+        subtitle="Answers from live prices, official data and your own numbers — with sources. It explains and suggests; you decide."
         action={
-          messages.length > 0 && (
-            <Button variant="ghost" onClick={() => (abortRef.current?.abort(), setMessages([]), setError(""))}>
+          turns.length > 0 && (
+            <Button variant="ghost" onClick={() => (abortRef.current?.abort(), setTurns([]), setError(""), setBusy(false))}>
               New chat
             </Button>
           )
         }
       />
 
-      <div className="flex-1 space-y-5" aria-live="polite">
-        {messages.length === 0 && (
+      <QuickTools onAsk={(q, f) => void send(q, f || share)} />
+
+      <div className="mt-6 flex-1 space-y-6" aria-live="polite">
+        {turns.length === 0 && (
           <div className="grid gap-3 sm:grid-cols-2">
             {STARTERS.map((s) => (
-              <button key={s} onClick={() => void send(s, [])} className="rounded-xl border border-line bg-panel p-4 text-left text-sm transition hover:border-accent/50">
-                {s}
+              <button
+                key={s.q}
+                onClick={() => void send(s.q, s.finances && !!snapshot)}
+                className="rounded-xl border border-line bg-panel p-4 text-left text-sm transition hover:border-accent/50"
+              >
+                {s.q}
+                {s.finances && <span className="mt-1 block text-[11px] text-muted">{snapshot ? "Uses your finances" : "Add holdings for a personal answer"}</span>}
               </button>
             ))}
           </div>
         )}
-        {messages.map((m, i) =>
-          m.role === "user" ? (
+        {turns.map((t, i) =>
+          t.role === "user" ? (
             <div key={i} className="ml-auto max-w-[85%] rounded-2xl rounded-br-md bg-panel-2 px-4 py-3 whitespace-pre-wrap">
-              {m.content}
+              {t.content}
             </div>
           ) : (
-            <div key={i} className="max-w-[92%]">
-              {m.content ? <Markdown text={m.content} /> : <span className="inline-block h-4 w-4 animate-pulse rounded-full bg-accent" aria-label="Thinking" />}
+            <div key={i} className="max-w-[92%] space-y-3">
+              {t.steps.length > 0 && (
+                <details className="text-xs text-muted" open={!t.done}>
+                  <summary className="cursor-pointer select-none">
+                    {t.done ? `Used ${t.steps.length} step${t.steps.length > 1 ? "s" : ""}` : (t.steps.at(-1) ?? "Working…")}
+                  </summary>
+                  <ol className="mt-1.5 space-y-0.5 border-l border-line pl-3">
+                    {t.steps.map((s, j) => (
+                      <li key={j}>{s}</li>
+                    ))}
+                  </ol>
+                </details>
+              )}
+              {t.content ? <Markdown text={t.content} /> : <span className="inline-block h-4 w-4 animate-pulse rounded-full bg-accent" aria-label="Thinking" />}
+              {t.actions.map((a, j) => (
+                <ActionCard key={j} action={a} />
+              ))}
+              {t.sources.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  {t.sources.map((s) => (
+                    <span key={s} className={`rounded-full border px-2 py-0.5 text-[11px] ${s.startsWith("Demo") ? "border-warn/40 text-warn" : "border-line text-muted"}`}>
+                      {s}
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
           ),
         )}
@@ -151,7 +197,7 @@ export function Companion() {
         className="sticky bottom-20 mt-6 rounded-2xl border border-line bg-panel p-3 md:bottom-4"
         onSubmit={(e) => {
           e.preventDefault();
-          void send(input, messages.filter((m) => m.content));
+          void send(input);
         }}
       >
         <textarea
@@ -165,22 +211,22 @@ export function Companion() {
           }}
           rows={2}
           maxLength={LIMITS.chars}
-          placeholder="Ask about a concept, a market move, or your own portfolio…"
+          placeholder="Ask anything: “Compare Bitcoin and gold”, “Can I afford a $30k car in 2 years?”, “Alert me if ETH drops below 3,000”"
           aria-label="Your question"
           className="resize-none border-0! bg-transparent! p-1!"
         />
         <div className="mt-2 flex flex-wrap items-center gap-3">
-          <label className="flex items-center gap-2 text-xs text-muted" title={context || "Nothing to share yet"}>
-            <input type="checkbox" className="w-auto!" checked={share} onChange={(e) => setShare(e.target.checked)} disabled={!context} />
-            Share my portfolio summary for context
+          <label className="flex items-center gap-2 text-xs text-muted" title={snapshot ? "Sends your holdings, goals and alerts with your questions in this chat. Off by default." : "Add holdings or goals first"}>
+            <input type="checkbox" className="w-auto!" checked={share && !!snapshot} onChange={(e) => setShare(e.target.checked)} disabled={!snapshot} />
+            Use my finances
           </label>
           {demo && <Badge tone="warn">AI not connected</Badge>}
           <Button type="submit" className="ml-auto" disabled={busy || !input.trim()}>
-            {busy ? "Thinking…" : "Ask"}
+            {busy ? "Working…" : "Ask"}
           </Button>
         </div>
       </form>
-      <p className="mt-3 text-center text-[11px] text-muted">AI can make mistakes. Educational information only — not financial advice.</p>
+      <p className="mt-3 text-center text-[11px] text-muted">AI can make mistakes; check the sources. Educational information only — not financial advice.</p>
     </div>
   );
 }

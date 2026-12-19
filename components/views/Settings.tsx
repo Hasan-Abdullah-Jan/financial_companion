@@ -1,11 +1,13 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { Button, Card, PageHeader } from "../ui";
 import { actions, useAppState, useHydrated } from "@/lib/store";
 
 export function Settings() {
   const s = useAppState();
+  const router = useRouter();
   const hydrated = useHydrated();
   const file = useRef<HTMLInputElement>(null);
   const [msg, setMsg] = useState("");
@@ -59,6 +61,12 @@ export function Settings() {
               {msg}
             </p>
           )}
+        </Card>
+        <Card title="Setup">
+          <p className="text-sm text-muted">Change your base currency and interests, or quickly add rough totals again.</p>
+          <Button variant="ghost" className="mt-4" onClick={() => (actions.replay(), router.push("/"))}>
+            Run setup again
+          </Button>
         </Card>
         <Card title="Danger zone">
           <p className="text-sm text-muted">Erase every asset, alert, interest and snapshot stored on this device.</p>

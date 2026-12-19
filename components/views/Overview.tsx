@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { DailyBrief } from "../DailyBrief";
 import { Indicators } from "../Indicators";
+import { Onboarding } from "../Onboarding";
 import { NetWorthCard } from "../NetWorthCard";
 import { NewsList } from "../NewsList";
 import { Card, Skeleton } from "../ui";
@@ -24,6 +25,8 @@ export function Overview() {
   useDailySnapshot(nw, loading || demo, s.assets.length > 0);
   const notes = hydrated ? insights(nw) : [];
   const companies = useWatchlistTopics(s.watchlist);
+
+  if (hydrated && !s.onboarded) return <Onboarding />;
 
   return (
     <div className="grid gap-5 lg:grid-cols-3">
