@@ -6,9 +6,10 @@ import { COMMON_CURRENCIES, money, pct, price } from "@/lib/format";
 import { SCENARIOS, monthsToGoal, projectionSeries } from "@/lib/planning";
 import { actions, useAppState } from "@/lib/store";
 import { CATEGORY_LABEL } from "@/lib/types";
+import { StressTest } from "../health/StressTest";
 import { ScenarioChart } from "../ScenarioChart";
 import { Badge, Button, Change, Skeleton } from "../ui";
-import { useFinances } from "./useFinances";
+import { useFinances } from "@/lib/useFinances";
 
 type Stats = { returnPct: number; annualizedReturnPct: number | null; volatilityPct: number; maxDrawdownPct: number; fromHighPct: number; high: number; low: number; from: string; to: string };
 type Analysis = { symbol: string; name?: string; price?: number; currency?: string; dayChangePct?: number; asOf?: string; source?: string; demo?: boolean; note?: string; stats?: Stats | null; error?: string };
@@ -16,6 +17,7 @@ type Indicator = { id: string; label: string; value: number; asOf: string; demo:
 
 const TOOLS = [
   { id: "xray", label: "Portfolio X-ray" },
+  { id: "stress", label: "Stress test" },
   { id: "analyze", label: "Analyse asset" },
   { id: "compare", label: "Compare" },
   { id: "whatif", label: "What-if" },
@@ -333,6 +335,7 @@ export function QuickTools({ onAsk }: { onAsk: (q: string, withFinances?: boolea
       {tool && (
         <div className="mt-4 border-t border-line pt-4">
           {tool === "xray" && <XrayTool onAsk={ask} />}
+          {tool === "stress" && <StressTest embedded />}
           {tool === "analyze" && <AnalyzeTool onAsk={ask} />}
           {tool === "compare" && <CompareTool onAsk={ask} />}
           {tool === "whatif" && <WhatIfTool onAsk={ask} />}

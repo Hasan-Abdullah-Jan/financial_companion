@@ -72,6 +72,8 @@ export function CommandPalette() {
       list.push({ id: "privacy", label: "Hide / show amounts", hint: "Privacy", run: () => (actions.togglePrivacy(), close()) });
     if (!needle || "add asset holding".includes(needle)) list.push({ id: "add", label: "Add an asset", hint: "Wealth", run: go("/wealth") });
     if (!needle || "new goal".includes(needle)) list.push({ id: "goal", label: "Plan a goal", hint: "Goals", run: go("/goals") });
+    if (!needle || "stress test crash scenario".includes(needle)) list.push({ id: "stress", label: "Stress-test my finances", hint: "Wealth", run: go("/wealth#stress") });
+    if (!needle || "health score".includes(needle)) list.push({ id: "health", label: "My financial health score", hint: "Overview", run: go("/#health") });
     for (const r of search.data?.results.slice(0, 6) ?? [])
       list.push({ id: `s${r.symbol}${r.exchange}`, label: `${r.symbol} — ${r.name}`, hint: r.exchange || "Market", run: go(`/markets?symbol=${encodeURIComponent(r.symbol)}`) });
     const sym = normalizeSymbol(q);

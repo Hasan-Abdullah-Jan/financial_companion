@@ -10,7 +10,9 @@ Product strategy, pricing and launch plan: **[PRODUCT.md](PRODUCT.md)**.
 | --- | --- |
 | **Landing page** (`/welcome`) | Public marketing page with FAQ, SEO metadata, sitemap, robots and a generated share image |
 | **Onboarding** | Three-step first run: base currency, interests, rough totals (or CSV / sample data) |
-| **Overview** | Daily brief, net worth, allocation, unrealised gain, observations, watchlist, economy, news for you |
+| **Overview** | Greeting, animated net worth, **Financial Health Score** (safety net, savings rate, debt, diversification, liquidity, goals) with next moves ranked by impact and one-tap actions, daily brief, watchlist, economy, news |
+| **Stress test** | 2008-style crash, 2022 rate shock, crypto winter, property slump, currency shock, or your own sliders, applied to your holdings; income-loss runway |
+| **Ask anywhere** | Companion slide-over on every page (press `/`), one conversation that follows you across pages |
 | **Companion** | Tool-using AI agent: checks live prices, computes risk and return, reads news and official data, reviews your finances (opt-in), and proposes alerts, goals and watchlist adds you confirm with one tap. Shows its steps and sources. **Quick tools** (portfolio X-ray, analyse, compare, what-if, convert, economy) work on real data with no AI key |
 | **Wealth** | Cash, stocks, crypto, gold, property, retirement, other and debt — manual or live-priced, in any currency; CSV import with preview |
 | **Markets** | Global search, quotes, 1M–5Y charts, 52-week range, watchlist |
@@ -40,6 +42,7 @@ Open http://localhost:3000. **It runs with no keys at all, on real data where a 
 | --- | --- | --- |
 | `GEMINI_API_KEY` | AI companion | https://aistudio.google.com/apikey |
 | `TWELVE_DATA_API_KEY` | Live stocks, ETFs, FX and metals; global search | https://twelvedata.com |
+| `FRED_API_KEY` | Reliable US economic data (recommended in production; keyless CSV otherwise) | https://fred.stlouisfed.org/docs/api/api_key.html |
 | `FINNHUB_API_KEY` | Reliable financial news (recommended) | https://finnhub.io |
 
 Exchange rates (open.er-api.com) need no key. Without a Finnhub key, news falls back to GDELT, which needs none but is slow and rate-limited to one request every 5 seconds per IP. Shared hosting IPs often hit that limit, and the app then shows "News is temporarily unavailable" rather than invented stories.

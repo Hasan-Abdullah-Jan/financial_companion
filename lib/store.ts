@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { ASSET_CATEGORIES, type AppState, type Asset, type Goal, type PriceAlert } from "./types";
+import { ASSET_CATEGORIES, type AppState, type Asset, type Goal, type MoneyProfile, type PriceAlert } from "./types";
 import { isCurrency, isFiniteNumber, normalizeSymbol } from "./validate";
 
 /**
@@ -20,6 +20,7 @@ export const DEFAULT_STATE: AppState = {
   interests: ["stock market", "inflation", "interest rates"],
   history: [],
   goals: [],
+  profile: { income: null, spending: null },
   privacy: false,
   onboarded: false,
 };
@@ -61,6 +62,9 @@ export function sanitize(input: unknown): AppState {
     const nonNeg = (n: unknown) => (isFiniteNumber(n) && n >= 0 ? n : 0);
     return [{ id: str(g.id), name: str(g.name), target: g.target, saved: nonNeg(g.saved), trackNetWorth: g.trackNetWorth === true, monthly: nonNeg(g.monthly), deadline: g.deadline, createdAt: str(g.createdAt, 30) }];
   }).slice(0, 20);
+  const p = (s.profile && typeof s.profile === "object" ? s.profile : {}) as Partial<MoneyProfile>;
+  const amount = (n: unknown) => (isFiniteNumber(n) && n >= 0 && n < 1e10 ? n : null);
+  const profile: MoneyProfile = { income: amount(p.income), spending: amount(p.spending) };
   return {
     version: 1,
     baseCurrency: isCurrency(s.baseCurrency) ? s.baseCurrency : "USD",
@@ -70,6 +74,7 @@ export function sanitize(input: unknown): AppState {
     interests,
     history,
     goals,
+    profile,
     privacy: s.privacy === true,
     // Existing users who already added data skip the first-run flow.
     onboarded: s.onboarded === true || assets.length > 0 || goals.length > 0,
@@ -144,6 +149,7 @@ export const actions = {
     }),
   upsertGoal: (g: Goal) =>
     update((s) => ({ ...s, goals: s.goals.some((x) => x.id === g.id) ? s.goals.map((x) => (x.id === g.id ? g : x)) : [...s.goals, g] })),
+  setProfile: (p: Partial<MoneyProfile>) => update((s) => ({ ...s, profile: { ...s.profile, ...p } })),
   removeGoal: (id: string) => update((s) => ({ ...s, goals: s.goals.filter((g) => g.id !== id) })),
   completeOnboarding: () => update((s) => ({ ...s, onboarded: true })),
   togglePrivacy: () => update((s) => ({ ...s, privacy: !s.privacy })),

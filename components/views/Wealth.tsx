@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { AssetForm } from "../AssetForm";
 import { CsvImport } from "../CsvImport";
+import { StressTest } from "../health/StressTest";
 import { NetWorthCard } from "../NetWorthCard";
 import { Badge, Button, Card, DataBadge, Empty, PageHeader, Skeleton } from "../ui";
 import { COMMON_CURRENCIES, money, pct } from "@/lib/format";
@@ -140,6 +141,7 @@ export function Wealth() {
             </ul>
           )}
         </Card>
+        {hydrated && s.assets.length > 0 && <StressTest />}
       </div>
     </>
   );

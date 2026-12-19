@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
+import { ProfileEditor } from "../health/ProfileEditor";
 import { Button, Card, PageHeader } from "../ui";
 import { actions, useAppState, useHydrated } from "@/lib/store";
 
@@ -61,6 +62,10 @@ export function Settings() {
               {msg}
             </p>
           )}
+        </Card>
+        <Card title="Monthly budget">
+          <p className="mb-4 text-sm text-muted">Used for your safety net, savings rate and runway. Rough numbers are fine.</p>
+          <ProfileEditor compact />
         </Card>
         <Card title="Setup">
           <p className="text-sm text-muted">Change your base currency and interests, or quickly add rough totals again.</p>
