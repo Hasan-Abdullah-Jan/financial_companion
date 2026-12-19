@@ -11,7 +11,7 @@ Product strategy, pricing and launch plan: **[PRODUCT.md](PRODUCT.md)**.
 | **Landing page** (`/welcome`) | Public marketing page with FAQ, SEO metadata, sitemap, robots and a generated share image |
 | **Onboarding** | Three-step first run: base currency, interests, rough totals (or CSV / sample data) |
 | **Overview** | Daily brief, net worth, allocation, unrealised gain, observations, watchlist, economy, news for you |
-| **Companion** | Streaming AI chat with financial guardrails; optional portfolio context; "Explain this move" from any asset |
+| **Companion** | Tool-using AI agent: checks live prices, computes risk and return, reads news and official data, reviews your finances (opt-in), and proposes alerts, goals and watchlist adds you confirm with one tap. Shows its steps and sources. **Quick tools** (portfolio X-ray, analyse, compare, what-if, convert, economy) work on real data with no AI key |
 | **Wealth** | Cash, stocks, crypto, gold, property, retirement, other and debt — manual or live-priced, in any currency; CSV import with preview |
 | **Markets** | Global search, quotes, 1M–5Y charts, 52-week range, watchlist |
 | **News** | Real headlines for your topics and watchlist companies |
@@ -34,13 +34,12 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open http://localhost:3000. **It runs with no keys at all:** market and economic data fall back to clearly-labelled demo data, and the AI explains how to connect it. Add keys to `.env.local` to go live (all have free tiers):
+Open http://localhost:3000. **It runs with no keys at all, on real data where a free public source exists:** crypto and gold prices (Coinbase public market data), US economic indicators (FRED), exchange rates (open.er-api.com) and news (GDELT). Stocks and ETFs fall back to clearly-labelled demo data until you add a Twelve Data key, and the conversational AI needs a Gemini key. Add keys to `.env.local` (all have free tiers):
 
 | Variable | Enables | Get it |
 | --- | --- | --- |
 | `GEMINI_API_KEY` | AI companion | https://aistudio.google.com/apikey |
-| `TWELVE_DATA_API_KEY` | Live quotes, charts, search | https://twelvedata.com |
-| `FRED_API_KEY` | Live US economic indicators | https://fred.stlouisfed.org/docs/api/api_key.html |
+| `TWELVE_DATA_API_KEY` | Live stocks, ETFs, FX and metals; global search | https://twelvedata.com |
 | `FINNHUB_API_KEY` | Reliable financial news (recommended) | https://finnhub.io |
 
 Exchange rates (open.er-api.com) need no key. Without a Finnhub key, news falls back to GDELT, which needs none but is slow and rate-limited to one request every 5 seconds per IP. Shared hosting IPs often hit that limit, and the app then shows "News is temporarily unavailable" rather than invented stories.
@@ -51,7 +50,7 @@ Exchange rates (open.er-api.com) need no key. Without a Finnhub key, news falls 
 npm run check
 ```
 
-Runs type-checking, lint, unit tests (net worth, FX, alerts, input validation, import sanitising) and a production build.
+Runs type-checking, lint, unit tests (net worth, FX, alerts, analytics, agent loop, input validation, import sanitising) and a production build.
 
 ## Architecture
 
@@ -65,7 +64,8 @@ Runs type-checking, lint, unit tests (net worth, FX, alerts, input validation, i
 app/            (app) pages with navigation, (marketing) landing page, /api route handlers
 components/     UI (views/ holds one component per page)
 lib/            domain logic (wealth, alerts, guardrails, validation), store, hooks
-lib/providers/  Twelve Data, FRED, Finnhub/GDELT, exchange rates, Gemini
+lib/companion/  agent loop, tool schema, server-side tool runner
+lib/providers/  Twelve Data, Coinbase, FRED, Finnhub/GDELT, exchange rates, Gemini
 tests/          Vitest unit tests
 ```
 

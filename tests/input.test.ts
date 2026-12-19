@@ -26,7 +26,7 @@ describe("symbols", () => {
 describe("chat input", () => {
   it("accepts a valid conversation", () => {
     const r = parseChatInput({ messages: [{ role: "user", content: " hi " }], context: "x" });
-    expect(r).toEqual({ messages: [{ role: "user", content: "hi" }], context: "x" });
+    expect(r).toEqual({ messages: [{ role: "user", content: "hi" }], context: "x", finances: null });
   });
   it("rejects malformed, oversized or system-role input", () => {
     expect(parseChatInput(null)).toHaveProperty("error");

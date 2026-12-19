@@ -2,7 +2,7 @@ import { bad, json } from "@/lib/http-response";
 import { getSeries } from "@/lib/providers/market";
 import { normalizeSymbol } from "@/lib/validate";
 
-const RANGES: Record<string, number> = { "1M": 22, "3M": 66, "6M": 130, "1Y": 260, "5Y": 1300 };
+const RANGES: Record<string, number> = { "1M": 21, "3M": 63, "6M": 126, "1Y": 252, "5Y": 1260 }; // trading days
 
 export async function GET(request: Request) {
   const p = new URL(request.url).searchParams;

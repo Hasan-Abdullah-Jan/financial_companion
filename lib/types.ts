@@ -91,6 +91,8 @@ export interface Quote {
   exchange?: string;
   asOf: string;
   demo: boolean;
+  source: string; // data provider shown to the user
+  note?: string; // caveat, e.g. a proxy instrument
 }
 
 export interface SeriesPoint {

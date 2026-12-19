@@ -1,20 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { Change, DataBadge, Empty, Skeleton } from "./ui";
+import { Badge, Change, Empty, Skeleton } from "./ui";
 import { price } from "@/lib/format";
 import { useQuotes } from "@/lib/hooks";
 
 export function Watchlist({ symbols, limit }: { symbols: string[]; limit?: number }) {
-  const { map, loading, live, data } = useQuotes(symbols);
+  const { map, loading, data } = useQuotes(symbols);
   const list = limit ? symbols.slice(0, limit) : symbols;
   if (!symbols.length) return <Empty title="Your watchlist is empty">Search any stock, ETF, metal or crypto in Markets.</Empty>;
   const failed = new Map((data?.errors ?? []).map((e) => [e.symbol, e.error]));
   return (
     <div>
-      <div className="mb-2 flex justify-end">
-        <DataBadge demo={live === null ? null : !live} />
-      </div>
       <ul className="divide-y divide-line">
         {list.map((s) => {
           const q = map[s];
@@ -22,7 +19,10 @@ export function Watchlist({ symbols, limit }: { symbols: string[]; limit?: numbe
             <li key={s}>
               <Link href={`/markets?symbol=${encodeURIComponent(s)}`} className="flex items-center gap-3 py-2.5 hover:opacity-80">
                 <div className="min-w-0 flex-1">
-                  <p className="font-medium">{s}</p>
+                  <p className="flex items-center gap-1.5 font-medium">
+                    {s}
+                    {q?.demo && <Badge tone="warn">Demo</Badge>}
+                  </p>
                   <p className="truncate text-xs text-muted">{q?.name ?? failed.get(s) ?? ""}</p>
                 </div>
                 {q ? (
@@ -40,6 +40,9 @@ export function Watchlist({ symbols, limit }: { symbols: string[]; limit?: numbe
           );
         })}
       </ul>
+      {Object.keys(map).length > 0 && (
+        <p className="mt-2 text-[11px] text-muted">Prices: {[...new Set(Object.values(map).map((q) => q.source))].join(", ")}</p>
+      )}
     </div>
   );
 }
