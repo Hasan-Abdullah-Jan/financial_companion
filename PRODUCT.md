@@ -1,11 +1,11 @@
-# Financial Companion — Product & Launch Plan
+# finie — Product & Launch Plan
 
 > **Understand your money, everywhere.**
 > An AI-powered financial intelligence companion: see everything you own in one currency, understand what moves it, and learn as you go. Private by design. Education, not advice.
 
 ## Why it wins
 
-| Most finance apps | Financial Companion |
+| Most finance apps | finie |
 | --- | --- |
 | US-centric, one currency | **Any asset, any currency** — cash in PKR, a flat in AED, gold, US stocks and crypto, netted against debt in one base currency (160+ currencies). |
 | Demand bank logins | **Private by design** — no bank linking; data stays on the device. The AI sees a portfolio summary only when the user ticks "share". |

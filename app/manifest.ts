@@ -2,13 +2,13 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Financial Companion",
-    short_name: "Companion",
+    name: "finie",
+    short_name: "finie",
     description: "Track your wealth in any currency, understand markets and plan your goals.",
     start_url: "/",
     display: "standalone",
-    background_color: "#0a0d12",
-    theme_color: "#0a0d12",
+    background_color: "#07090c",
+    theme_color: "#07090c",
     categories: ["finance", "education"],
     icons: [
       { src: "/icon", sizes: "512x512", type: "image/png", purpose: "any" },

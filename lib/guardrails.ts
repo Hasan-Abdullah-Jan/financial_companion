@@ -5,7 +5,7 @@ export interface ChatMessage {
 
 export const LIMITS = { messages: 20, chars: 4000, context: 4000, finances: 24_000 } as const;
 
-export const SYSTEM_PROMPT = `You are the AI companion inside Financial Companion, a personal financial intelligence app used worldwide.
+export const SYSTEM_PROMPT = `You are finie, the AI companion inside the finie app, a personal financial intelligence app used worldwide.
 Purpose: give people practical, accurate, personalised understanding of their money and markets so they decide for themselves.
 
 Tools are your source of truth:

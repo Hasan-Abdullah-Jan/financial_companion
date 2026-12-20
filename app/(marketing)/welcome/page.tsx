@@ -38,7 +38,7 @@ export default function Welcome() {
     <div className="min-h-dvh overflow-x-clip">
       <header className="sticky top-0 z-30 border-b border-white/5 bg-ink/70 backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3.5">
-          <Logo />
+          <Logo height={30} />
           <nav className="hidden gap-7 text-sm text-muted md:flex" aria-label="Sections">
             <a href="#features" className="hover:text-text">Features</a>
             <a href="#how" className="hover:text-text">How it works</a>
@@ -72,7 +72,7 @@ export default function Welcome() {
               Start in 60 seconds <span aria-hidden>→</span>
             </Link>
             <Link href="/companion" className="press rounded-xl border border-line bg-white/[0.03] px-6 py-3 font-medium hover:bg-white/[0.06]">
-              Ask the AI a question
+              Ask finie a question
             </Link>
           </div>
           <ul className="mt-7 flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs text-muted">
@@ -172,7 +172,7 @@ export default function Welcome() {
             {[
               ["Tell it roughly what you have", "Rough totals in any currency, a CSV, or holdings one by one. Add your monthly income and spending."],
               ["Get your score and your moves", "See where you stand across six pillars, what a bad year would do, and the moves that matter most."],
-              ["Ask anything, any time", "Press / on any page. The companion checks live data, explains, and sets up alerts and goals you approve."],
+              ["Ask anything, any time", "Press / on any page. finie checks live data, explains, and sets up alerts and goals you approve."],
             ].map(([t, b], i) => (
               <li key={t} className="relative rounded-3xl border border-line p-7">
                 <span className="text-gradient text-5xl font-semibold tabular">0{i + 1}</span>

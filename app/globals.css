@@ -1,17 +1,17 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-ink: #0a0d12;
-  --color-panel: #10151c;
-  --color-panel-2: #151b24;
-  --color-line: #1f2732;
-  --color-text: #e7ebf1;
-  --color-muted: #8b95a5;
-  --color-accent: #3ddc97;
-  --color-accent-ink: #062a1b;
-  --color-accent-2: #5b8def;
-  --color-accent-3: #22c3c9;
-  --color-up: #3ddc97;
+  --color-ink: #07090c;
+  --color-panel: #0e1215;
+  --color-panel-2: #141a1d;
+  --color-line: #1f272a;
+  --color-text: #f2f4f0;
+  --color-muted: #8b9690;
+  --color-accent: #8be3a6;
+  --color-accent-ink: #062014;
+  --color-accent-2: #68b47c;
+  --color-accent-3: #c2f3cc;
+  --color-up: #5fd98f;
   --color-down: #ff6b6b;
   --color-warn: #f5c451;
   --font-sans: var(--font-geist-sans);
@@ -24,8 +24,8 @@ html {
 
 body {
   background:
-    radial-gradient(900px 520px at 12% -8%, rgb(61 220 151 / 0.07), transparent 60%),
-    radial-gradient(900px 520px at 92% -12%, rgb(91 141 239 / 0.07), transparent 60%),
+    radial-gradient(900px 520px at 12% -8%, rgb(139 227 166 / 0.07), transparent 60%),
+    radial-gradient(900px 520px at 92% -12%, rgb(90 165 109 / 0.07), transparent 60%),
     var(--color-ink);
   background-attachment: fixed;
   color: var(--color-text);
@@ -117,8 +117,8 @@ html[data-privacy] .sensitive {
 }
 .glow {
   background:
-    radial-gradient(1200px 400px at 0% 0%, rgb(61 220 151 / 0.09), transparent 60%),
-    radial-gradient(800px 300px at 100% 0%, rgb(91 141 239 / 0.08), transparent 60%),
+    radial-gradient(1200px 400px at 0% 0%, rgb(139 227 166 / 0.09), transparent 60%),
+    radial-gradient(800px 300px at 100% 0%, rgb(90 165 109 / 0.08), transparent 60%),
     var(--color-panel);
 }
 @media (prefers-reduced-motion: reduce) {
@@ -131,7 +131,7 @@ html[data-privacy] .sensitive {
 }
 
 ::selection {
-  background: rgb(61 220 151 / 0.3);
+  background: rgb(139 227 166 / 0.3);
 }
 * {
   scrollbar-width: thin;
@@ -154,22 +154,22 @@ html[data-privacy] .sensitive {
 }
 .lift:hover {
   transform: translateY(-2px);
-  border-color: rgb(61 220 151 / 0.35);
+  border-color: rgb(139 227 166 / 0.35);
 }
 .press:active {
   transform: scale(0.97);
 }
 .text-gradient {
-  background: linear-gradient(100deg, #e7ebf1 10%, #3ddc97 55%, #5b8def 95%);
+  background: linear-gradient(100deg, #f2f4f0 5%, #c2f3cc 45%, #8be3a6 70%, #5aa56d 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 .btn-primary {
-  background: linear-gradient(180deg, #4ee6a4, #2fcf88);
+  background: linear-gradient(180deg, #b6f1c6, #80db9c);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.35),
-    0 6px 20px -6px rgb(61 220 151 / 0.55);
+    0 6px 20px -6px rgb(139 227 166 / 0.55);
 }
 .grid-bg {
   background-image:
@@ -214,7 +214,7 @@ html[data-privacy] .sensitive {
 .surface.glow,
 .glow {
   background:
-    radial-gradient(1200px 400px at 0% 0%, rgb(61 220 151 / 0.1), transparent 60%),
-    radial-gradient(800px 300px at 100% 0%, rgb(91 141 239 / 0.09), transparent 60%),
+    radial-gradient(1200px 400px at 0% 0%, rgb(139 227 166 / 0.1), transparent 60%),
+    radial-gradient(800px 300px at 100% 0%, rgb(90 165 109 / 0.09), transparent 60%),
     var(--color-panel);
 }

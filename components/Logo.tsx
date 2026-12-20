@@ -1,34 +1,28 @@
 "use client";
 
+import Image from "next/image";
 import { useId } from "react";
+import wordmark from "@/assets/brand/finie-wordmark.png";
+import { MARK_VIEWBOX, markPaths } from "@/lib/brandMark";
 import { SITE_NAME } from "@/lib/site";
 
-/** Brand mark: a rising trajectory to a point — your money, going somewhere on purpose. */
+/** The finie mark. Gradient ids are unique per instance (a hidden copy would otherwise break the others). */
 export function LogoMark({ size = 32, className = "" }: { size?: number; className?: string }) {
-  // Unique per instance: a gradient defined inside a hidden copy (e.g. the desktop sidebar on mobile) would not paint.
-  const id = `fc-mark-${useId().replace(/:/g, "")}`;
+  const id = useId().replace(/:/g, "");
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" className={className} aria-hidden>
-      <defs>
-        <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#4ee6a4" />
-          <stop offset="55%" stopColor="#22c3c9" />
-          <stop offset="100%" stopColor="#5b8def" />
-        </linearGradient>
-      </defs>
-      <rect width="32" height="32" rx="9" fill={`url(#${id})`} />
-      <rect x="0.5" y="0.5" width="31" height="31" rx="8.5" fill="none" stroke="#fff" strokeOpacity="0.25" />
-      <path d="M7.5 22.5c3.6 0 5.2-8.2 9.4-8.2 2.6 0 3.3 2.4 5.1 2.4 1.3 0 2-1.4 2.5-3.2" fill="none" stroke="#06231a" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="24.6" cy="11" r="2.6" fill="#06231a" />
+    <svg width={size} height={size} viewBox={MARK_VIEWBOX} className={className} aria-hidden>
+      {markPaths(`fa${id}`, `fb${id}`)}
     </svg>
   );
 }
 
-export function Logo({ className = "" }: { className?: string }) {
+/** Mark + wordmark lockup. `height` is the mark's size; the wordmark scales with it. */
+export function Logo({ height = 30, className = "" }: { height?: number; className?: string }) {
+  const wordH = Math.round(height * 0.86);
   return (
-    <span className={`flex items-center gap-2.5 ${className}`}>
-      <LogoMark />
-      <span className="text-[15px] leading-none font-semibold tracking-tight whitespace-nowrap">{SITE_NAME}</span>
+    <span className={`flex items-center gap-2 ${className}`}>
+      <LogoMark size={height} />
+      <Image src={wordmark} alt={SITE_NAME} height={wordH} style={{ width: "auto", height: wordH }} priority />
     </span>
   );
 }

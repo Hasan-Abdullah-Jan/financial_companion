@@ -46,7 +46,7 @@ export function Companion() {
   return (
     <div className="flex min-h-[calc(100dvh-12rem)] flex-col">
       <PageHeader
-        title="Companion"
+        title="Ask finie"
         subtitle="Answers from live prices, official data and your own numbers — with sources. It explains and suggests; you decide."
         action={
           c.turns.length > 0 && (

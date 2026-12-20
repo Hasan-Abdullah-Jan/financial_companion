@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { chat, useChat } from "@/lib/companion/chat";
 import { PaletteButton } from "./CommandPalette";
-import { Logo, LogoMark } from "./Logo";
+import { Logo } from "./Logo";
 import { PrivacyToggle } from "./PrivacyToggle";
 
 const I = {
@@ -56,7 +56,7 @@ function NavLink({ href, label, icon }: { href: string; label: string; icon: str
       aria-current={active ? "page" : undefined}
       className={`group relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition ${active ? "bg-white/[0.06] text-text" : "text-muted hover:bg-white/[0.03] hover:text-text"}`}
     >
-      {active && <span className="absolute top-2 bottom-2 -left-4 w-[3px] rounded-r-full bg-accent shadow-[0_0_12px_#3ddc97]" />}
+      {active && <span className="absolute top-2 bottom-2 -left-4 w-[3px] rounded-r-full bg-accent shadow-[0_0_12px_#8be3a6]" />}
       <span className={active ? "text-accent" : ""}>
         <Icon d={icon} />
       </span>
@@ -70,7 +70,7 @@ function AskButton() {
   return (
     <button onClick={chat.open} className="btn-primary press mb-3 flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold text-accent-ink">
       <Icon d={I.spark} />
-      Ask companion
+      Ask finie
       {c.busy ? <span className="ml-auto h-2 w-2 animate-pulse rounded-full bg-accent-ink" /> : <kbd className="ml-auto rounded bg-accent-ink/15 px-1.5 text-[10px] font-medium">/</kbd>}
     </button>
   );
@@ -80,7 +80,7 @@ const MORE = [
   { href: "/markets", label: "Markets", icon: I.markets },
   { href: "/news", label: "News", icon: I.news },
   { href: "/alerts", label: "Alerts", icon: I.alerts },
-  { href: "/companion", label: "Companion & tools", icon: I.companion },
+  { href: "/companion", label: "finie AI & tools", icon: I.companion },
   { href: "/settings", label: "Settings & data", icon: I.settings },
 ];
 
@@ -121,7 +121,7 @@ function MobileBar() {
         {tab("/", "Home", I.home)}
         {tab("/wealth", "Wealth", I.wealth)}
         <div className="flex justify-center">
-          <button onClick={chat.open} aria-label="Ask your companion" className="btn-primary press relative -mt-5 mb-1.5 grid h-14 w-14 place-items-center rounded-2xl text-accent-ink ring-4 ring-ink">
+          <button onClick={chat.open} aria-label="Ask finie" className="btn-primary press relative -mt-5 mb-1.5 grid h-14 w-14 place-items-center rounded-2xl text-accent-ink ring-4 ring-ink">
             <Icon d={I.spark} className="h-6 w-6" />
             {c.busy && <span className="absolute top-2 right-2 h-2 w-2 animate-pulse rounded-full bg-accent-ink" />}
           </button>
@@ -141,8 +141,8 @@ export function Nav() {
   return (
     <>
       <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-line bg-ink/40 px-4 py-5 backdrop-blur md:flex">
-        <Link href="/" className="mb-6 px-2" aria-label="Overview">
-          <Logo />
+        <Link href="/" className="mb-6 px-2" aria-label="finie, Overview">
+          <Logo height={32} />
         </Link>
         <AskButton />
         <PaletteButton />
@@ -158,7 +158,7 @@ export function Nav() {
             </div>
           ))}
           <div className="flex flex-col gap-0.5">
-            <NavLink href="/companion" label="Companion & tools" icon={I.companion} />
+            <NavLink href="/companion" label="finie AI & tools" icon={I.companion} />
           </div>
         </nav>
         <div className="mt-auto flex flex-col gap-0.5">
@@ -174,9 +174,8 @@ export function Nav() {
         </div>
       </aside>
       <header className="sticky top-0 z-20 flex items-center justify-between border-b border-line bg-ink/80 px-4 py-3 backdrop-blur-xl md:hidden">
-        <Link href="/" aria-label="Overview" className="flex items-center gap-2">
-          <LogoMark size={28} />
-          <span className="text-[15px] font-semibold tracking-tight">Companion</span>
+        <Link href="/" aria-label="finie, Overview" className="flex items-center gap-2">
+          <Logo height={26} />
         </Link>
         <div className="flex items-center gap-1">
           <PaletteButton compact />

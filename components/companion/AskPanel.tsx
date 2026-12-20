@@ -62,13 +62,13 @@ export function AskPanel() {
   return (
     <>
       {c.panelOpen && (
-        <div className="fixed inset-0 z-40" role="dialog" aria-modal="true" aria-label="Ask your companion">
+        <div className="fixed inset-0 z-40" role="dialog" aria-modal="true" aria-label="Ask finie">
           <button className="anim-fade absolute inset-0 bg-black/50 backdrop-blur-[2px]" onClick={chat.close} aria-label="Close" />
           <aside className="anim-slide absolute inset-y-0 right-0 flex w-full max-w-md flex-col border-l border-line bg-ink">
             <header className="flex items-center gap-2 border-b border-line px-4 py-3">
               <LogoMark size={28} />
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold">Companion</p>
+                <p className="text-sm font-semibold">finie</p>
                 <p className="text-[11px] text-muted">Live data · sources shown · you confirm every change</p>
               </div>
               {c.turns.length > 0 && (

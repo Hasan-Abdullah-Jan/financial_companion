@@ -49,7 +49,7 @@ export function Overview() {
             + Add holding
           </Link>
           <button onClick={() => ask()} className="btn-primary press hidden rounded-lg px-3 py-2 text-sm font-semibold text-accent-ink sm:block md:hidden">
-            Ask companion
+            Ask finie
           </button>
         </div>
       </header>
@@ -71,7 +71,7 @@ export function Overview() {
           </Card>
         </div>
         <div className="space-y-5">
-          <Card title="Ask your companion">
+          <Card title="Ask finie">
             <div className="space-y-2">
               {PROMPTS.map((p) => (
                 <button
