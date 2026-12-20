@@ -1,4 +1,7 @@
-# Financial Companion
+# finie
+
+<img src="assets/brand/finie-logo-source.png" alt="finie" width="420">
+
 
 Your AI-powered personal financial intelligence companion: track wealth in any currency, explore global markets, follow personalised news, set smart alerts, and ask an AI that explains rather than advises.
 

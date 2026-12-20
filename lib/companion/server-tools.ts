@@ -127,7 +127,7 @@ export async function runTool(name: string, args: Record<string, unknown>, finan
             monthsToTarget: target === null ? undefined : monthsToGoal(start, monthly, s.rate, target),
           })),
         },
-        sources: ["Projection computed by Financial Companion"],
+        sources: ["Projection computed by finie"],
       };
     }
     case "get_my_finances":

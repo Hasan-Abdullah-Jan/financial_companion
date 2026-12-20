@@ -10,7 +10,7 @@ export default function Page() {
       <div className="space-y-5 text-sm leading-relaxed">
         <Card title="Not financial advice">
           <p>
-            Financial Companion provides general educational information and tools to organise your own records. It is not a broker, investment adviser or
+            finie provides general educational information and tools to organise your own records. It is not a broker, investment adviser or
             tax adviser, and nothing in the app is a recommendation to buy, sell or hold any asset. AI answers can be wrong. Consider your circumstances and
             consult a licensed professional before making financial decisions.
           </p>

@@ -175,7 +175,7 @@ export function Markets() {
       <PageHeader title="Markets" subtitle="Prices, charts and context for stocks, ETFs, metals and crypto worldwide." />
       <div className="space-y-5">
         <Search />
-        <div className="grid gap-5 lg:grid-cols-3">
+        <div className="grid items-start gap-5 lg:grid-cols-3">
           <div className="lg:col-span-2">{symbol ? <Detail key={symbol} symbol={symbol} /> : <Empty title="Search for any asset">Or pick one from your watchlist.</Empty>}</div>
           <Card title="Watchlist">{hydrated && <Watchlist symbols={watchlist} />}</Card>
         </div>

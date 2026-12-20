@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { chat, useChat } from "@/lib/companion/chat";
 import { useFinances } from "@/lib/useFinances";
+import { LogoMark } from "../Logo";
 import { Button } from "../ui";
 import { ChatThread, Composer } from "./ChatThread";
 
@@ -60,28 +61,14 @@ export function AskPanel() {
 
   return (
     <>
-      {!c.panelOpen && (
-        <button
-          onClick={chat.open}
-          className="anim-rise fixed right-4 bottom-20 z-30 flex items-center gap-2 rounded-full bg-accent px-4 py-3 text-sm font-semibold text-accent-ink shadow-xl shadow-accent/20 transition hover:brightness-110 md:right-6 md:bottom-6"
-          aria-label="Ask your companion"
-        >
-          <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden>
-            <path d="M4 5h16v11H8l-4 4V5z" />
-          </svg>
-          Ask
-          <kbd className="hidden rounded bg-accent-ink/15 px-1.5 text-[10px] md:inline">/</kbd>
-          {c.busy && <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent-ink" />}
-        </button>
-      )}
       {c.panelOpen && (
-        <div className="fixed inset-0 z-40" role="dialog" aria-modal="true" aria-label="Ask your companion">
+        <div className="fixed inset-0 z-40" role="dialog" aria-modal="true" aria-label="Ask finie">
           <button className="anim-fade absolute inset-0 bg-black/50 backdrop-blur-[2px]" onClick={chat.close} aria-label="Close" />
           <aside className="anim-slide absolute inset-y-0 right-0 flex w-full max-w-md flex-col border-l border-line bg-ink">
             <header className="flex items-center gap-2 border-b border-line px-4 py-3">
-              <span className="grid h-7 w-7 place-items-center rounded-lg bg-accent text-sm font-bold text-accent-ink">F</span>
+              <LogoMark size={28} />
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold">Companion</p>
+                <p className="text-sm font-semibold">finie</p>
                 <p className="text-[11px] text-muted">Live data · sources shown · you confirm every change</p>
               </div>
               {c.turns.length > 0 && (

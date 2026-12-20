@@ -36,3 +36,15 @@ export const COMMON_CURRENCIES = [
   "USD", "EUR", "GBP", "JPY", "CNY", "INR", "PKR", "AED", "SAR", "CAD",
   "AUD", "CHF", "SGD", "HKD", "TRY", "BRL", "MXN", "ZAR", "NGN", "KRW",
 ] as const;
+
+/** Splits a money amount into its whole part and its decimals (e.g. "$117,679" and ".39") for display. */
+export function moneyParts(value: number, currency: string): { whole: string; cents: string } {
+  try {
+    const parts = new Intl.NumberFormat("en-US", { style: "currency", currency, minimumFractionDigits: 2, maximumFractionDigits: 2 }).formatToParts(value);
+    const i = parts.findIndex((p) => p.type === "decimal");
+    if (i < 0) return { whole: parts.map((p) => p.value).join(""), cents: "" };
+    return { whole: parts.slice(0, i).map((p) => p.value).join(""), cents: parts.slice(i).map((p) => p.value).join("") };
+  } catch {
+    return { whole: money(value, currency), cents: "" };
+  }
+}

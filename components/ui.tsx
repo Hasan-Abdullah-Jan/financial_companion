@@ -3,7 +3,7 @@ import { pct } from "@/lib/format";
 
 export function Card({ title, action, children, className = "" }: { title?: ReactNode; action?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={`rounded-2xl border border-line bg-panel p-5 ${className}`}>
+    <section className={`surface rounded-2xl border border-line p-5 ${className}`}>
       {(title || action) && (
         <header className="mb-4 flex items-center justify-between gap-3">
           {title && <h2 className="text-sm font-medium text-muted">{title}</h2>}
@@ -62,14 +62,14 @@ export function Button({
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "ghost" | "danger" }) {
   const v = {
-    primary: "bg-accent text-accent-ink hover:brightness-110",
+    primary: "btn-primary text-accent-ink hover:brightness-105",
     ghost: "border border-line text-text hover:bg-panel-2",
     danger: "border border-down/40 text-down hover:bg-down/10",
   }[variant];
   return (
     <button
       {...props}
-      className={`inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${v} ${className}`}
+      className={`press inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${v} ${className}`}
     >
       {children}
     </button>
