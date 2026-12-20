@@ -69,7 +69,7 @@ export function HealthCard({ health }: { health: Health | null }) {
   const moves = health.moves.slice(0, 4);
 
   return (
-    <section className="glow rounded-2xl border border-line p-5 md:p-6" id="health" aria-labelledby="health-title">
+    <section className="surface glow rounded-2xl border border-line p-5 md:p-6" id="health" aria-labelledby="health-title">
       <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
         <ScoreRing score={health.score} label={health.level ?? "Add data"} />
         <div className="min-w-0 flex-1">

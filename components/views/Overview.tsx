@@ -5,7 +5,7 @@ import { ask } from "../companion/AskPanel";
 import { DailyBrief } from "../DailyBrief";
 import { HealthCard } from "../health/HealthCard";
 import { Indicators } from "../Indicators";
-import { NetWorthCard } from "../NetWorthCard";
+import { NetWorthHero } from "../NetWorthHero";
 import { NewsList } from "../NewsList";
 import { Onboarding } from "../Onboarding";
 import { Card, Skeleton } from "../ui";
@@ -30,7 +30,8 @@ export function Overview() {
   const s = useAppState();
   const hydrated = useHydrated();
   const now = useNow();
-  const { nw, health, loading, demo } = useFinances();
+  const { nw, health, cash, loading, demo } = useFinances();
+  const runwayMonths = s.profile.spending ? cash / s.profile.spending : null;
   useDailySnapshot(nw, loading || demo, s.assets.length > 0);
   const companies = useWatchlistTopics(s.watchlist);
 
@@ -44,10 +45,10 @@ export function Overview() {
           <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">{now ? greeting(now) : "Welcome"}.</h1>
         </div>
         <div className="flex gap-2">
-          <Link href="/wealth" className="rounded-lg border border-line px-3 py-2 text-sm hover:bg-panel-2">
+          <Link href="/wealth" className="press rounded-lg border border-line px-3 py-2 text-sm hover:bg-white/[0.04]">
             + Add holding
           </Link>
-          <button onClick={() => ask()} className="rounded-lg bg-accent px-3 py-2 text-sm font-medium text-accent-ink hover:brightness-110">
+          <button onClick={() => ask()} className="btn-primary press hidden rounded-lg px-3 py-2 text-sm font-semibold text-accent-ink sm:block md:hidden">
             Ask companion
           </button>
         </div>
@@ -55,7 +56,7 @@ export function Overview() {
 
       <div className="stagger grid gap-5 lg:grid-cols-3">
         <div className="space-y-5 lg:col-span-2">
-          <NetWorthCard nw={nw} history={s.history} loading={loading} hydrated={hydrated} className="glow" />
+          <NetWorthHero nw={nw} history={s.history} health={health} runwayMonths={runwayMonths} loading={loading} hydrated={hydrated} />
           <HealthCard health={hydrated ? health : null} />
           {hydrated && <DailyBrief nw={nw} loading={loading} />}
           <Card
